@@ -765,8 +765,16 @@ function renderKept() {
     renderTagRow($("#keptTags"), state.keptWant, onKeptWant, avail);
   }
   // Search lives behind the icon next to "Your keeps."; it stays open while there's a query.
-  $("#searchToggle").hidden = !has;
-  $(".search").hidden = !has || !(state.searchOpen || state.query);
+  // It searches your keeps, or every recipe in forks ("All recipes"). With no keeps yet, it starts on All recipes.
+  const searching = !!(state.searchOpen || state.query);
+  const scope = has ? state.scope : "all";
+  const allMode = searching && scope === "all";
+  $(".search").hidden = !searching;
+  $("#searchScope").hidden = !searching || !has; // nothing to choose between until there are keeps
+  $("#searchScope").querySelectorAll("[data-scope]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.scope === scope)));
+  $("#search").placeholder = scope === "all" ? "Search all recipes…" : "Search your keeps…";
+  $("#list").hidden = allMode;
+  $("#results").hidden = $("#resultsMeta").hidden = !allMode;
   const inCat = (r) => (!state.keptCat || (r.category || "main") === state.keptCat) && [...state.keptWant].every((t) => (t === "made" ? r.made_count > 0 : (r.tags || []).includes(t)));
   // No source-site filter on Keeps (course and diet filters are enough).
   state.source = "All";
@@ -801,6 +809,7 @@ function renderKept() {
   state.freshId = null;
   warmPreviews();
   renderFeatured();
+  if (allMode) { $("#othersWrap").hidden = true; $("#keptEmpty").hidden = true; renderResults(); return; }
 
   const empty = $("#keptEmpty");
   empty.hidden = rows.length > 0;
@@ -809,15 +818,17 @@ function renderKept() {
   empty.querySelector("p").textContent = !state.kept.length
     ? "No keeps yet. Go swipe right on something delicious."
     : state.query
-      ? "No keeps match that. Try another word."
+      ? "None of your keeps match that."
       : state.keptWant.has("made")
         ? "Nothing here you've made yet. Swipe right on a keep once you cook it."
       : state.keptWant.size
         ? `No ${[...state.keptWant].map((t) => TAG[t].l.toLowerCase()).join(" + ")} ${label} keeps yet.`
         : `No ${label} keeps yet. Go swipe some!`;
   const go = $("#emptyGo");
-  go.hidden = !!(state.kept.length && (state.query || state.keptWant.has("made")));
-  go.textContent = state.kept.length && (state.keptCat || state.keptWant.size)
+  go.hidden = !!(state.kept.length && !state.query && state.keptWant.has("made"));
+  go.textContent = state.kept.length && state.query
+    ? `Search all recipes for “${state.query.trim()}”`
+    : state.kept.length && (state.keptCat || state.keptWant.size)
     ? `Swipe ${state.keptWant.size ? [...state.keptWant].filter((t) => TAG[t]).map((t) => TAG[t].l.toLowerCase()).join(" + ") + " " : ""}${state.keptCat ? label : "these"}`
     : "Start swiping";
 }
@@ -1139,6 +1150,7 @@ function maybeHintKeepSwipe() {
 // Touching the list cuts the demo short so it never fights a real swipe.
 $("#list").addEventListener("pointerdown", stopKeepHint, true);
 $("#emptyGo").addEventListener("click", () => {
+  if (state.kept.length && state.query) return setScope("all");
   if (state.kept.length && state.keptWant.size) {
     state.want = new Set([...state.keptWant].filter((t) => TAG[t]));
     saveSet("forks:want", state.want);
@@ -1755,9 +1767,97 @@ $("#nameSkip").addEventListener("click", () => {
 });
 
 // ---------- search toggle ----------
+// ---------- search: my keeps or every recipe ----------
+state.scope = "kept";
+const results = { q: null, key: "", rows: [], loading: false, seq: 0, t: 0 };
+function setScope(scope) {
+  if (state.scope === scope) return;
+  state.scope = scope;
+  renderKept();
+  $("#search").focus({ preventScroll: true });
+}
+$("#searchScope").addEventListener("click", (e) => { const b = e.target.closest("[data-scope]"); if (b) setScope(b.dataset.scope); });
+$("#searchScope").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  setScope(state.scope === "kept" ? "all" : "kept");
+  $(`#searchScope [data-scope="${state.scope}"]`).focus();
+});
+function renderResults() {
+  const q = state.query.trim();
+  const want = [...state.keptWant].filter((t) => TAG[t]);
+  const key = `${q.toLowerCase()}|${state.keptCat}|${want.join()}`;
+  const meta = $("#resultsMeta");
+  if (q.length < 2) {
+    results.key = ""; results.rows = [];
+    meta.textContent = "Search every recipe in forks by name, ingredient or site.";
+    $("#results").innerHTML = "";
+    return;
+  }
+  if (key !== results.key) {
+    results.key = key; results.loading = true;
+    meta.textContent = "Searching…";
+    clearTimeout(results.t);
+    const seq = ++results.seq;
+    results.t = setTimeout(async () => {
+      const { data, error } = await db.rpc("meals_search", { q, cat: state.keptCat || null, want, n: 40 });
+      if (seq !== results.seq) return;
+      results.loading = false;
+      results.rows = error ? null : (data || []).map(clean);
+      if (error) console.error(error);
+      paintResults();
+    }, 220);
+    return;
+  }
+  if (!results.loading) paintResults();
+}
+function paintResults() {
+  const q = state.query.trim(), meta = $("#resultsMeta"), mine = new Set(state.kept.map((r) => r.id));
+  if (results.rows === null) { meta.textContent = "Couldn't search right now. Try again in a moment."; $("#results").innerHTML = ""; return; }
+  const n = results.rows.length;
+  const filtered = state.keptCat || [...state.keptWant].some((t) => TAG[t]);
+  meta.textContent = n ? `${n === 40 ? "Top 40" : n} recipe${n === 1 ? "" : "s"} for “${q}”${filtered ? " with your filters" : ""}`
+    : `No recipes match “${q}”${filtered ? " with these filters" : ""}. Try another word.`;
+  const terms = q.split(/\s+/).filter(Boolean);
+  $("#results").innerHTML = results.rows.map((r, i) => {
+    const t = tagIcons(r, 4), on = mine.has(r.id);
+    return `<li class="result" data-id="${r.id}"><div class="item" style="animation-delay:${Math.min(i, 12) * 20}ms">
+      <span class="thumb"><img src="${esc(r.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" /></span>
+      <a href="${esc(r.url)}" target="_blank" rel="noopener">
+        <h4>${highlight(r.title, terms)}</h4>
+        <small>${esc(r.source)}${t.length ? `<span class="mini">${t.map((k) => `<span title="${TAG[k].l}">${icon(TAG[k].i)}</span>`).join("")}</span>` : ""}</small>
+      </a>
+      <button class="keep ${on ? "is-on" : ""}" type="button" aria-pressed="${on}" aria-label="${on ? "In your keeps" : "Keep"}: ${esc(r.title)}" title="${on ? "In your keeps" : "Keep"}">${icon("heart")}</button>
+    </div></li>`;
+  }).join("");
+}
+$("#results").addEventListener("click", async (e) => {
+  const b = e.target.closest(".keep");
+  if (!b) return;
+  const r = results.rows?.find((x) => x.id === b.closest(".result").dataset.id);
+  if (!r) return;
+  if (state.kept.some((x) => x.id === r.id)) {
+    const at = state.kept.findIndex((x) => x.id === r.id), was = state.kept[at];
+    state.kept.splice(at, 1);
+    updateCount(); paintResults();
+    if (await store.unkeep(r.id)) return toast("Couldn't change that");
+    toast("Deleted from keeps", { label: "Undo", run: async () => {
+      if (!state.kept.some((x) => x.id === r.id)) state.kept.splice(Math.min(at, state.kept.length), 0, was);
+      updateCount(); paintResults(); await store.rekeep(was);
+    } });
+  } else {
+    state.kept.unshift({ ...r, swiped_at: new Date().toISOString() });
+    state.deck = state.deck.filter((x) => x.id !== r.id);
+    updateCount(true); paintResults();
+    const rect = b.getBoundingClientRect();
+    hearts(rect.left + rect.width / 2, rect.top);
+    if (await store.swipe(r, true)) toast("Couldn't keep that");
+  }
+});
+
 function toggleSearch(open = !state.searchOpen) {
   state.searchOpen = open;
-  if (!open) { state.query = ""; $("#search").value = ""; }
+  if (!open) { state.query = ""; $("#search").value = ""; state.scope = "kept"; }
   $("#searchToggle").classList.toggle("is-on", open);
   $("#searchToggle").setAttribute("aria-expanded", open);
   renderKept();

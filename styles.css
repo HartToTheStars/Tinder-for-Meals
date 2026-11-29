@@ -880,7 +880,8 @@ a.src-row:hover { background: var(--bg); }
 /* Footer links to the crawlable recipe pages */
 .foot-links { display: inline-flex; gap: 14px; margin-left: 14px; }
 .foot-links a { color: inherit; }
-@media (max-width: 520px) { .foot-links { display: flex; justify-content: center; margin: 6px 0 0; } }
+.foot { flex-wrap: wrap; row-gap: 6px; }
+@media (max-width: 760px) { .foot-links { flex-basis: 100%; justify-content: center; margin: 0; } }
 
 /* Desktop: the card grows with the window. The deck takes all the height the stage can give it, and its width
    follows the height (3:4) once the window is tall enough, so taller windows get a bigger photo instead of
@@ -893,3 +894,18 @@ a.src-row:hover { background: var(--bg); }
   .home #view-swipe .card p { font-size: clamp(15px, 2.8cqw, 18px); }
   .home #view-swipe .card-body { padding: clamp(24px, 5.2cqw, 40px); }
 }
+
+/* Search scope: My keeps / All recipes */
+.scope { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: -4px 0 12px; border-radius: 999px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.scope button { min-height: 36px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); transition: background .15s, color .15s; }
+.scope button[aria-checked="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.scope button:focus-visible { outline: 2px solid var(--tomato); outline-offset: 2px; }
+.home #view-kept .scope { background: var(--paper); }
+.results-meta { font-size: 13px; color: var(--muted); margin: 0 2px 10px; }
+.list > .result { flex-shrink: 0; }
+.result .keep { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); flex: none; transition: transform .15s, color .2s, background .2s; }
+.result .keep:hover { color: var(--basil-ink); box-shadow: inset 0 0 0 1.5px var(--basil); }
+.result .keep:active { transform: scale(.9); }
+.result .keep svg { width: 19px; height: 19px; }
+.result .keep.is-on { color: var(--basil-ink); box-shadow: none; background: rgb(63 155 107 / .14); }
+.result .keep.is-on svg { fill: currentColor; }

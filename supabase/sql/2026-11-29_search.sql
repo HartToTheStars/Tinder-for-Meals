@@ -1,0 +1,3 @@
+-- Keyword search across all recipes (Keeps search, "All recipes" scope). Applied as migration meals_search on Nov 29, 2026.
+-- Every word must match somewhere (title, source, description, keywords or ingredients); title matches rank first.
+-- See the live definition with: select pg_get_functiondef('public.meals_search(text,text,text[],int)'::regprocedure);
