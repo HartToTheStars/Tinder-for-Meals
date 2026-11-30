@@ -122,10 +122,19 @@ const card = (r) => `<li><a class="card" href="/s/${r.id}/">
 
 // ---------- data ----------
 async function load() {
-  const q = "select=id,url,title,description,image,source,category,tags,total_minutes,published_at,created_at&is_recipe=is.true&is_roundup=is.false&image=not.is.null&order=published_at.desc.nullslast";
+  const q = "select=id,url,title,description,image,source,category,tags,total_minutes,published_at,created_at&is_recipe=is.true&is_roundup=is.false&image=not.is.null&order=published_at.desc.nullslast,id.asc";
   const rows = process.env.RECIPES_JSON
     ? JSON.parse(fs.readFileSync(process.env.RECIPES_JSON, "utf8"))
-    : await (await fetch(`${SUPABASE_URL}/rest/v1/meals_recipes?${q}`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } })).json();
+    : await (async () => {
+      // The REST API returns at most 1,000 rows per request, so page through with Range until a short page.
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const res = await (await fetch(`${SUPABASE_URL}/rest/v1/meals_recipes?${q}`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, Range: `${from}-${from + 999}` } })).json();
+        if (!Array.isArray(res)) return res;
+        all.push(...res);
+        if (res.length < 1000) return all;
+      }
+    })();
   if (!Array.isArray(rows)) throw new Error(`recipes query failed: ${JSON.stringify(rows).slice(0, 200)}`);
   return rows.filter((r) => r.url && !JUNK.test(r.title)).map((r) => ({
     ...r, title: smartTitle(r.title), image: fixImg(r.image), category: r.category || "main",
@@ -206,8 +215,50 @@ async function load() {
     add({ slug: `like-${slugify(s)}`, kind: "like", h1: `Recipes like ${s}`, title: `Recipes like ${s}: ${items.length} picks from other food sites`, items, source: s, app: "/",
       intro: `Cook a lot from ${s}? These ${items.length} recipes from ${list(others)} share its favorite ingredients and dishes${signature.length ? `, like ${list(signature)}` : ""}. Each one links to its own site to cook.` });
   }
+  // Seasonal collections: built 3 to 5 weeks before the season, because seasonal searches drove most clicks so far
+  // (Thanksgiving, Nov 2026). Hand-tuned title rules, checked against the catalog; `not` drops lookalikes.
+  const SEASON = [
+    { slug: "christmas-cookies", h1: "Christmas cookies", title: "Christmas cookie recipes to swipe", noun: "cookies", cat: "dessert",
+      when: "December",
+      match: /cookie|shortbread|snickerdoodle|meringue|truffle|peppermint|gingerbread|crinkle|thumbprint|bark|biscotti|rugelach/i,
+      not: /mummy|spider|granola|peach|pie bars|cupcake|sauce|pops|sundae|cake$|upside|banana|breakfast|pop tart|chex/i,
+      intro: (n, src) => `${n} cookies for holiday baking and cookie swaps, from ${src}: shortbread, snickerdoodles, gingerbread, crinkles and a few chocolate ones. Swipe to pick a short list, then bake from the original recipe.`,
+      faq: [["Which of these keep best for gifting?", "Shortbread, slice-and-bake cookies and meringues hold up for days in a tin. Check each recipe for its own storage notes."],
+        ["How do I pick a few for a cookie swap?", "Swipe the deck above. Everything you keep lands in your keeps, so you can open the recipes later from any page on forks."]] },
+    { slug: "holiday-appetizers", h1: "Holiday appetizers", title: "Holiday appetizers and party food", noun: "appetizers", cat: "appetizer",
+      when: "December",
+      match: /dip|pinwheel|cheese straw|deviled|crostini|bites|meatball|party|puff|pâté|pate|tapenade|candied nuts|wings|sliders|hummus|potsticker|dumplings|pretzel|focaccia|fritters|goldfish|whitefish/i,
+      not: /breakfast|pop tarts|bowl|oreos|salad|subs|apple|plum|corn fritters|spring|cake|cookies|blondies|clam|parker house|spaghetti|orecchiette|rigatoni|curry|sub |soup|coconut broth|couscous|zucchini|summer|chicken and dumplings|apple dumplings|porridge|pot pie|sheet-pan meatballs with feta|chicken parmesan|everyday|perfect meatballs|cottage cheese|lamb meatballs|scallion meatballs|turkey pesto/i,
+      intro: (n, src) => `${n} appetizers for holiday parties and long nights in, from ${src}: dips, pinwheels, cheese straws, little meatballs and things to put out with drinks. Swipe until you have a menu.`,
+      faq: [["How many appetizers should I make for a party?", "For a party in place of dinner, plan on 4 to 6 kinds. Before a sit-down dinner, 2 or 3 is plenty."],
+        ["Can I make these ahead?", "Dips, cheese straws and candied nuts usually can. Each card links to the original recipe, which has the make-ahead notes."]] },
+    { slug: "new-years-eve-cocktails-and-snacks", h1: "New Year's Eve cocktails and snacks", title: "New Year's Eve cocktails and snacks", noun: "drinks and snacks", cat: "drink",
+      when: "December 31",
+      match: /martini|manhattan|sidecar|cosmopolitan|white russian|margarita|toddy|eggnog|french 75|bloody mary|spritz|paloma|party mix|candied nuts|cheese straw|pinwheel|party bread|dip$|smoky eggplant dip|pâté/i,
+      not: /cookies|pizza|zucchini|watermelon|picnic|frozen|tomato martini/i,
+      intro: (n, src) => `${n} cocktails and snacks for New Year's Eve, from ${src}: martinis for a crowd, a sidecar, a Manhattan, eggnog, and snacks that go with them. Swipe to plan the night.`,
+      faq: [["What's an easy cocktail for a crowd?", "Batch drinks like Upside-Down Martinis for a Crowd or a pitcher of margaritas let you mix once and pour all night."],
+        ["Is there anything without alcohol?", "The snacks are all fine for everyone. For drinks, look for the lemonades and hot chocolate in the drinks collection."]] },
+    { slug: "winter-soups", h1: "Cozy winter soups", title: "Cozy winter soups and stews", noun: "soups", cat: "main",
+      when: "December to February",
+      match: /soup|stew|chowder|chili\b|pozole|ramen\b|matzo ball/i,
+      not: /chili crisp|green chili crisp|chili peanut|chili meatballs|sweet thai chili|ramen noodle salad|ramen gratin|stroganoff ramen|summer|asparagus|cucumber|corn chowder|chili sour cream and cheddar biscuits$|bake$|katsu/i,
+      intro: (n, src) => `${n} soups, stews and chilis for cold nights, from ${src}: chicken noodle, French onion, white bean, lentil, ramen and a pot of chili. Swipe until one sounds right for tonight.`,
+      faq: [["Which soups freeze well?", "Bean soups, lentil soups, chilis and most stews freeze well. Soups with pasta or potatoes are better made fresh."],
+        ["What's quickest for a weeknight?", "Look for the ones with a time under 45 minutes on the card, like tomato soup or a 20-minute ramen."]] },
+  ];
+  for (const s of SEASON) {
+    const items = recipes.filter((r) => s.match.test(r.title) && !s.not.test(r.title));
+    const src = list([...new Set(items.map((r) => r.source))].sort());
+    const c = CATS[s.cat];
+    add({ slug: s.slug, kind: "season", h1: s.h1, title: s.title, items, season: s, app: `/?cat=${c.app}&want=`,
+      intro: s.intro(items.length, src) });
+  }
+
   const bySlug = Object.fromEntries(cols.map((c) => [c.slug, c]));
-  const colsFor = (r) => cols.filter((c) => c.items.includes(r));
+  // Seasonal pages come first in "Find more like it", since they're the timely ones.
+  const colsFor = (r) => cols.filter((c) => c.items.includes(r)).sort((a, b) => (b.kind === "season") - (a.kind === "season"));
+  const seasonCols = cols.filter((c) => c.kind === "season");
 
   // ---------- recipe pages ----------
   const ids = [];
@@ -278,9 +329,48 @@ ${related.length ? `<section aria-labelledby="relT"><h2 id="relT">More ${esc(cat
   fs.rmSync(path.join(ROOT, "recipes"), { recursive: true, force: true });
   for (const c of cols) {
     const trail = [["Recipes", "/recipes/"], [c.h1, `/recipes/${c.slug}/`]];
-    const siblings = cols.filter((o) => o !== c && ((c.tag && o.tag === c.tag) || (c.cat && o.cat === c.cat) || (c.source && o.source === c.source)
-      || (c.kind === "course" && o.cat === Object.keys(CATS).find((k) => CATS[k].slug === c.slug)))).slice(0, 10);
+    // Seasonal pages that share 3+ recipes with this one lead the related links (so publisher collections point at them).
+    const seasonal = c.kind === "season" ? seasonCols.filter((o) => o !== c)
+      : seasonCols.filter((o) => o.items.filter((r) => c.items.includes(r)).length >= 3);
+    const siblings = [...seasonal, ...cols.filter((o) => o !== c && o.kind !== "season" && ((c.tag && o.tag === c.tag) || (c.cat && o.cat === c.cat) || (c.source && o.source === c.source)
+      || (c.kind === "course" && o.cat === Object.keys(CATS).find((k) => CATS[k].slug === c.slug))))].slice(0, 10);
     const shown = c.items.slice(0, 120);
+    if (c.kind === "season") {
+      const s = c.season, cat = CATS[s.cat];
+      const deck = c.items.slice(0, 60).map((x) => ({ id: x.id, url: x.url, title: x.title, description: x.description, image: x.image, source: x.source, category: x.category, tags: x.tags, ti: tagIcons(x.tags) }));
+      const more = [...seasonCols.filter((o) => o !== c).map((o) => [o.h1, `/recipes/${o.slug}/`]),
+        ...(bySlug[cat.slug] ? [[bySlug[cat.slug].h1, `/recipes/${cat.slug}/`]] : []), ["Decide with someone", "/swipe-together/"]];
+      const body = `${crumbs(trail)}
+<section class="col-head gen-head">
+  <h1>${esc(c.h1)}<span class="dot">.</span></h1>
+  <p>${esc(c.intro)}</p>
+</section>
+<section class="sw" id="sw" aria-labelledby="swT" hidden data-sb="${SUPABASE_URL}" data-key="${ANON}" data-more="${esc(c.app)}" data-noun="${esc(s.noun)}">
+  <div class="sw-head"><h2 id="swT">Swipe the ${esc(s.noun)}<span class="dot">.</span></h2><button class="sw-pill" type="button" hidden></button></div>
+  <p class="sw-sub" aria-live="polite"></p>
+  <div class="sw-stage"></div>
+  <div class="sw-acts"><button class="sw-act sw-act-undo" type="button" aria-label="Undo" title="Undo (⌫)" disabled></button><button class="sw-act sw-act-nope" type="button" aria-label="Nope" title="Nope (←)"></button><button class="sw-act sw-act-like" type="button" aria-label="Keep" title="Keep (→)"></button><a class="sw-act sw-act-open" href="#" aria-label="Open recipe" title="Open recipe" target="_blank" rel="noopener"></a></div>
+  <div class="sw-done" hidden><h3 class="sw-done-t"></h3><p class="sw-done-p"></p><div class="sw-done-thumbs"></div>
+    <a class="btn" href="${esc(c.app)}">Keep swiping ${esc(cat.noun)}</a><button class="sw-text sw-strong sw-see" type="button">See your keeps</button></div>
+</section>
+<script type="application/json" id="swDeck">${JSON.stringify(deck).replace(/</g, "\\u003c")}</script>
+<script>(function(){var e=document.getElementById("swDeck");try{var d=JSON.parse(e.textContent);for(var i=d.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=d[i];d[i]=d[j];d[j]=t;}e.textContent=JSON.stringify(d).replace(/</g,"\\u003c");}catch(x){}})();</script>
+<script src="${SWJS}" defer></script>
+<section aria-labelledby="allT"><h2 id="allT">All ${c.items.length} ${esc(s.noun)}</h2><ul class="grid">${shown.map(card).join("")}</ul></section>
+<section aria-labelledby="faqT"><h2 id="faqT">Questions</h2>
+<dl class="faq">${s.faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl></section>
+<section class="chips-sec" aria-labelledby="sibT"><h2 id="sibT">More for the season</h2><ul class="chips">${more.map(([n, h]) => `<li><a href="${h}">${esc(n)}</a></li>`).join("")}</ul></section>`;
+      const dir = path.join(ROOT, "recipes", c.slug);
+      fs.mkdirSync(dir, { recursive: true });
+      const desc = c.intro.slice(0, 300);
+      fs.writeFileSync(path.join(dir, "index.html"), page({
+        title: `${c.title} (${c.items.length}) | forks.`, desc, canonical: `${ORIGIN}/recipes/${c.slug}/`, body,
+        ld: [crumbLd(trail), { "@type": "CollectionPage", name: c.h1, url: `${ORIGIN}/recipes/${c.slug}/`, description: desc,
+          mainEntity: { "@type": "ItemList", numberOfItems: shown.length, itemListElement: shown.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: `${ORIGIN}/s/${r.id}/`, name: r.title })) } },
+          { "@type": "FAQPage", mainEntity: s.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+      }));
+      continue;
+    }
     const body = `${crumbs(trail)}
 <section class="col-head col-deck">
   <div class="cd-copy">
@@ -321,6 +411,7 @@ ${siblings.length ? `<section class="chips-sec" aria-labelledby="sibT"><h2 id="s
   <p>${recipes.length} recipes from ${esc(list(sources))}, sorted the way you actually decide what to cook. Or skip the browsing and swipe.</p>
   <a class="btn" href="/">Start swiping</a>
 </section>
+${group(["season"], "In season")}
 ${group(["course"], "By course")}
 ${group(["filter"], "By diet and time")}
 ${group(["combo"], "Weeknight ideas")}

@@ -16,6 +16,18 @@ Newest first. Template:
 - Lesson:
 ```
 
+## E-003: Christmas and winter seasonal collections
+- Status: planned (Nov 30, 2026)
+- Hypothesis: If forks publishes seasonal collections 3 to 5 weeks before the season (Christmas cookies, holiday appetizers, New Year's Eve cocktails and snacks, cozy winter soups), each led by an on-page swipe deck and linked from the home page, the hub, publisher collections and every matching recipe page, then Search Console clicks in Christmas week beat Thanksgiving week, because seasonal "[dish]" searches drove almost every click so far (H-6).
+- Primary metric / guardrail: Search Console clicks to forkslist.com for Dec 19 to 25, 2026, against Thanksgiving week's 13. Secondary: impressions and clicks on the four new /recipes/ pages (start at 0), and first-party `view` devices with a google.com referrer on those pages plus their `swipe` (src seo) and `click` rows. Guardrail: impressions on the publisher collections that now link to the seasonal pages (bon-appetit-desserts, smitten-kitchen-desserts, half-baked-harvest-appetizers) must not fall more than 20% vs the untouched control (bon-appetit-dinners, smitten-kitchen-dinners, half-baked-harvest-dinners).
+- Pages and method: SEO before/after. New pages: /recipes/christmas-cookies/ (48), /recipes/holiday-appetizers/ (32), /recipes/new-years-eve-cocktails-and-snacks/ (24), /recipes/winter-soups/ (53). Control for site-wide clicks: the 28 days before launch, Thanksgiving week as the named comparison. Not an A/B test: /recipes/ pages had 0 human views in the last 7 days (far under 400 a week).
+- Baseline (14 days to Nov 30, prod, bot rows and test device excluded): /recipes/ pages: 0 human view devices since the bot filter (Nov 23 18:00 UTC); all 114 earlier /recipes/ view devices were crawlers. Whole site since the filter: 13 human view devices (6 on /s/, 4 of them from google.com; 5 on /), 5 click devices, 2 swipe devices. Search Console (28 days to Nov 25): 13 clicks, 1,320 impressions, position 13.5; Thanksgiving week 13 clicks.
+- Minimum effect worth acting on: any seasonal page reaching position 20 or better within 14 days, or Christmas week clicks at 13 or more. If none of the four pages has impressions by Dec 14, stop seasonal work and move to the striking-distance item (backlog 2).
+- Started / readout date: readout Dec 28, 2026 (Christmas week data lands about 2 days later), early check in the Dec 14 weekly report.
+- Result:
+- Decision:
+- Lesson:
+
 ## E-002: Filter bots and unseen pages out of `view`
 - Status: running (started Nov 23, 2026)
 - Hypothesis: If track.js drops `view` (and every other event) for automated browsers and only sends `view` once the page has been visible for 1 second, then first-party view devices fall to roughly what GA4 reports, because about 99% of current `view` rows are crawlers that run JavaScript (one view, no referrer, no other event).
