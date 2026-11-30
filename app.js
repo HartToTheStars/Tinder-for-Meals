@@ -1935,6 +1935,20 @@ $("#searchIcon").innerHTML = icon("search");
 $("#footHeart").innerHTML = icon("heart");
 document.querySelectorAll(".of-heart").forEach((h) => (h.innerHTML = icon("heart")));
 $("#searchToggle").innerHTML = icon("search");
+// Phones: search from the Swipe screen. It opens Keeps with the search box focused, on All recipes when there are no keeps.
+$("#moodSearch").innerHTML = icon("search");
+$("#moodSearch").addEventListener("click", () => {
+  show("kept");
+  state.searchOpen = true;
+  state.scope = state.kept.length ? "kept" : "all";
+  $("#searchToggle").classList.add("is-on");
+  $("#searchToggle").setAttribute("aria-expanded", "true");
+  renderKept();
+  const box = $(".search");
+  $("#search").focus({ preventScroll: true }); // same tap, so phones raise the keyboard
+  box.scrollIntoView({ block: "nearest" });
+  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+});
 
 const v = ls.get("forks:view", "swipe");
 if (v === "kept") show("kept");

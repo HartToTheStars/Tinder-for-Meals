@@ -924,3 +924,13 @@ a.src-row:hover { background: var(--bg); }
 .result .keep svg { width: 19px; height: 19px; }
 .result .keep.is-on { color: var(--basil-ink); box-shadow: none; background: rgb(63 155 107 / .14); }
 .result .keep.is-on svg { fill: currentColor; }
+
+/* Phones: search button on the Swipe screen's "Show me" row. Desktop has search in the Keeps sidebar. */
+.mood-search { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; color: var(--ink); }
+.mood-search:active { transform: translateY(-50%) scale(.92); }
+#moodRow:has(.mood-search) .mood-line { padding-right: 52px; }
+@media (min-width: 1000px) { .mood-search { display: none; } #moodRow .mood-line { padding-right: 0; } }
+/* Arriving from that button: a short ring so the eye lands on the search box. */
+.search.flash input { animation: searchFlash 1.1s ease-out; }
+@keyframes searchFlash { 0%, 35% { border-color: var(--tomato); box-shadow: 0 0 0 6px rgb(232 85 62 / .22); } }
+@media (prefers-reduced-motion: reduce) { .search.flash input { animation: none; } }

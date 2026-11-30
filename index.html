@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/styles.css?v=96" />
+<link rel="stylesheet" href="/styles.css?v=97" />
 <script>
 /* Google Analytics: production only, no private URL params or profile codes, no ad features. */
 (function () {
@@ -72,6 +72,7 @@
       <div class="stage">
         <div class="mood" id="moodRow">
           <p class="mood-line" id="mood" aria-live="polite"></p>
+          <button class="search-toggle mood-search" id="moodSearch" type="button" aria-label="Search recipes"></button>
           <div class="mood-scrim" id="moodScrim" hidden></div>
           <div class="mood-pop" id="moodPop" role="dialog" aria-label="What are you hungry for" hidden>
             <div class="mp-sec" id="mpCourse"><p class="mp-h">Course</p><div class="cats" id="cats" role="radiogroup" aria-label="Course"></div></div>
@@ -269,6 +270,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="/track.js?v=2"></script>
-<script type="module" src="/app.js?v=107"></script>
+<script type="module" src="/app.js?v=108"></script>
 </body>
 </html>
