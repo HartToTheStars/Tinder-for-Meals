@@ -2,6 +2,28 @@
 
 Newest first. One entry per run.
 
+## Nov 30, 2026: build run, Christmas and winter seasonal collections (E-003)
+
+Item: backlog 1 (seasonal collections). No experiment was due for a ship, revert or iterate decision (E-002 reads out Dec 1).
+
+Shipped to production (version 01M8PQADNHVFJN7ENK1VJC3VKY, then 01M8PR06J3WZXCC99SZTKHVPVR with the footer fix):
+- Four seasonal collections, each led by the on-page swipe deck, then the full list, a two-question FAQ (FAQPage structured data) and links to the other seasonal pages:
+  - https://forkslist.com/recipes/christmas-cookies/ (48 recipes)
+  - https://forkslist.com/recipes/holiday-appetizers/ (32)
+  - https://forkslist.com/recipes/new-years-eve-cocktails-and-snacks/ (24)
+  - https://forkslist.com/recipes/winter-soups/ (53)
+- Links in: "Christmas cookies" in the home page footer, an "In season" group at the top of /recipes/, first place in related links on publisher collections that share 3+ recipes (for example /recipes/half-baked-harvest-appetizers/ and /recipes/smitten-kitchen-desserts/), and first place in "Find more like it" on every matching recipe page. All four are in the sitemap.
+- Bug fixed in tools/seo/build.js: the Supabase REST API returns at most 1,000 rows, and the catalog is now 1,196 recipes. A plain rebuild would have turned 196 recipe pages into noindex redirects and deleted /recipes/half-baked-harvest-appetizers/ (a striking-distance page at position 8.6). The build now pages through all rows. The rebuild also adds the recipe pages and a few new collections (for example 30-minute desserts, kid-friendly appetizers) for recipes that were in the database but missing from the site.
+- Home footer: the third link overran the phone margins at 375px, so the footer links use 11.5px type and tighter separators under 420px (styles.css?v=96, app.js?v=107).
+
+Checks: all four pages, the hub and half-baked-harvest-appetizers return 200 live; the sitemap has 1,276 URLs. Looked at the pages in the built-in browser at desktop (dark) and 375px phone (light); the deck, intro and grid render correctly. A `view` and a `swipe` (src seo) row from /recipes/winter-soups/ arrived in meals_events from the check device 9f57c4ea-0c71-4123-9f20-bdec290d5644, which reports should exclude. No new events were needed: `view`, `click` and `swipe` already carry the path.
+
+Not done: the local preview server was declined in this run, so the visual check happened on production after the publish rather than before. Phone dark mode was not screenshotted; the pages reuse existing seo.css tokens, which already handle dark mode.
+
+Experiment: E-003, running from Nov 30, readout Dec 28 (early check in the Dec 14 report).
+
+Next: backlog 2 (Search Console striking distance, starting with the /recipes/bon-appetit/ title and description). Valentine's and Super Bowl pages are due in mid January.
+
 ## Nov 27, 2026: weekly report
 
 Window: this week = Nov 20 to Nov 27 (rolling 7 days, prod, test devices and `props.bot` rows excluded). Last week = Nov 13 to Nov 20. The bot filter shipped Nov 23 at about 18:00 UTC, so raw `view` counts before then are still mostly crawlers. Engagement events (swipe, click) were never bot traffic and compare cleanly.

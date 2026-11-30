@@ -141,10 +141,13 @@ after Nov 24. Seasonal pages and click-through on pages that already rank now ma
    confirmed from a real Chrome session Nov 27; `click` and `swipe` have real prod rows. Still open:
    signup, round_start, round_vote, share, sunday. Needs a human session or the first real rows.
    First clean 14-day baseline ends Dec 7.
-1. Christmas and winter seasonal collections, now: Christmas cookies, holiday appetizers, New Year's Eve
+1. DONE Nov 30 (E-003): Christmas and winter seasonal collections: Christmas cookies, holiday appetizers, New Year's Eve
    snacks, cozy winter soups. Christmas is 4 weeks out, inside the 3 to 5 week window. Thanksgiving
    recipe pages ranked 6 to 10 within days of the sitemap read, so seasonal pages are the fastest
    proven source of clicks. Link them from / and the matching publisher collections.
+   Follow-ups: Valentine's dinner for two and Super Bowl snacks are due by Jan 10 to 20 (3 to 5 weeks out),
+   using the SEASON list in tools/seo/build.js. Retire or relabel the Christmas pages in January (keep the URLs
+   for next year). Exclude check device 9f57c4ea-0c71-4123-9f20-bdec290d5644 (Nov 30 build check) in reports.
 2. Search Console striking distance, starting with click-through: /recipes/bon-appetit/ had 269
    impressions for "bonappetit recipes" at position 8.7 and no clicks. Rewrite its title and meta
    description to offer what bonappetit.com does not ("swipe 189 Bon Appetit dinners, keep the ones you
