@@ -172,7 +172,7 @@ after Nov 24. Seasonal pages and click-through on pages that already rank now ma
 12. Directory submissions: Product Hunt prep (draft only, launch needs Andrew), AlternativeTo, SaaSHub,
     recipe-app roundups and food blogs that take tips by form.
 13. Monthly data post: most-kept dinners of the month.
-14. Prospect list: 40 brands with a named contact path each (10 so far).
+14. Prospect list: 40 brands with a named contact path each (15 so far, Dec 3).
 
 ### Hypotheses from the data
 

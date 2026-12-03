@@ -2,6 +2,26 @@
 
 Newest first. One entry per run.
 
+## Dec 3, 2026: partners and distribution run
+
+- Prospects: added 5 brands to PIPELINE.md (15 total), each with the catalog recipes that use the product and a contact path: Parmigiano Reggiano Consortium (Parmesan in 132 recipes; U.S. press office at Stuntman PR, named on a June 2026 release), Rao's Homemade (94 pasta recipes; media inbox raos@mbooth.com from Campbell's releases), Runamok Maple (36 maple recipes; info@ and foodservice@ on its own site), Cabot Creamery (34 cheddar recipes) and Lodge Cast Iron (26 skillet recipes). Cabot and Lodge have weak contact paths (a nonprofit form and an orders-only contact page), marked as such. Skipped Bianco DiNapoli (canned tomatoes, 25 recipes): no contact path found.
+- Note: meals_recipes now holds 1,620 rows, 1,196 of them clean recipes (is_recipe and not is_roundup). Recipe counts in the new rows use the clean set.
+- Placement attribution: still no utm-tagged placements, and no utm_source in any prod event. Since the Nov 23 bot filter (prod, bot rows and the two check devices excluded): view 18 events from 13 devices (4 from google.com), click 6 from 4 devices, swipe 7 from 2 devices. Last 7 days: 3 view devices, 1 click device, 1 swipe device, no referrers. Nothing to double down on yet.
+- Distribution: no submissions again. Checked three more "free, no signup" directories in the built-in browser:
+  - FindUpApp: free and no account, but it only lists App Store and Google Play apps by store URL. forks is a web app. Skip.
+  - VibStore: "Submit" redirects to a login. Skip.
+  - TipityLabs App Hub: small, and the page offers only Sign In for adding apps. Skip.
+  - Lesson (second week running): the free no-account directories are either app-store only or gated. The remaining realistic path is Andrew doing one or two account-based listings (AlternativeTo, SaaSHub, Launching Next) by hand. Next week, try recipe and cooking blogs that publish reader tips or "apps we like" roundups with a contact form, instead of general directories.
+- Outreach: gate not met (GA4 about 74 pageviews in 28 days against 5,000 a month; 4 Sunday subscribers against 300). No Gmail drafts and no follow-ups (no `sent` rows). Wrote marketing/pitches/seasonal-deck-pitch.md in Andrew's voice: a seasonal-deck angle (Super Bowl, Valentine's, winter brunch, winter soups) mapped to the new prospects, with a worked Cabot example. It is the B arm for the angle test once there are 10+ pitches.
+- Comps: none. No prospect is at `talking`.
+
+### Needs Andrew
+
+- APPROVALS.md: nothing open. Gmail drafts: none (pre-gate).
+- Optional, still open: submit forks to Launching Next by hand (bot check). Tagged URL: https://forkslist.com/?utm_source=launchingnext&utm_medium=directory&utm_campaign=dir_launch_nov26
+- Optional: decide whether to create free accounts on AlternativeTo and SaaSHub so forks can be listed (I do not create accounts). Tagged URLs: https://forkslist.com/?utm_source=alternativeto&utm_medium=directory&utm_campaign=dir_launch_dec3 and https://forkslist.com/?utm_source=saashub&utm_medium=directory&utm_campaign=dir_launch_dec3
+- Optional: if you know anyone at Cabot or Lodge, say so. Neither has a usable partnerships contact.
+
 ## Nov 30, 2026: build run, Christmas and winter seasonal collections (E-003)
 
 Item: backlog 1 (seasonal collections). No experiment was due for a ship, revert or iterate decision (E-002 reads out Dec 1).
