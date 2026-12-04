@@ -2,6 +2,23 @@
 
 Newest first. One entry per run.
 
+## Dec 4, 2026: partners and distribution run
+
+- Prospects: added 5 brands to PIPELINE.md (20 total), each with the catalog recipes that use the product and a contact path: Maldon Salt (67 recipes with flaky salt, 7 name Maldon; marketing@maldonsaltusa.com, verified on its U.S. contact page), Bob's Red Mill (55 recipes with whole-grain flours, oats or cornmeal; influencer partnerships page linked from its media page, verified), Duke's Mayo (48 mayonnaise recipes; web form only, named marketing director from Jan 2026 coverage, unverified), Better Than Bouillon (90 broth or stock recipes, fits the winter soups page; consumer contact only, weak) and Mike's Hot Honey (74 honey recipes but none with hot honey; info@ verified; on hold).
+- Placement attribution: still no utm-tagged placements and no utm_source in any prod event. Last 7 days (prod, bot rows and check devices excluded): view 16 events from 12 devices, click 2 from 1 device, swipe 2 from 1 device, no referrers recorded. Nothing to double down on yet.
+- Distribution: no submissions for the third week. Checked ListMySaaS (a paid "launch for me" list, not a directory), Microlaunch's "no account" guide (it only points to FindUpApp, already ruled out as app-store only) and Indie Page's Apps Gallery (submissions go through a paid service). Food blogs that keep "best cooking apps" lists (for example Feast & West) only take tips through a contact form, which is a message sent as Andrew, so I did not send one.
+  - Lesson: free, no-account directories for web apps have run out. The remaining paths need Andrew: account-based listings (AlternativeTo, SaaSHub), Launching Next (bot check), or a short note to food bloggers with app roundups. I will stop spending the distribution step on general directories and instead prepare blogger notes for Andrew to send.
+- Outreach: gate not met (GA4 about 74 pageviews in 28 days against 5,000 a month; 4 Sunday subscribers against 300). No Gmail drafts and no follow-ups (no `sent` rows). Wrote marketing/pitches/sunday-email-feature-pitch.md in Andrew's voice: a smaller ask (one labeled recipe card in the Sunday email for four weeks, then a report), with a worked Maldon example. It is a possible third arm for the angle test.
+- Comps: none. No prospect is at `talking`.
+
+### Needs Andrew
+
+- APPROVALS.md: nothing open. Gmail drafts: none (pre-gate).
+- Still optional: submit forks to Launching Next by hand (bot check). Tagged URL: https://forkslist.com/?utm_source=launchingnext&utm_medium=directory&utm_campaign=dir_launch_nov26
+- Still optional: decide whether to create free accounts on AlternativeTo and SaaSHub so forks can be listed. Tagged URLs: https://forkslist.com/?utm_source=alternativeto&utm_medium=directory&utm_campaign=dir_launch_dec3 and https://forkslist.com/?utm_source=saashub&utm_medium=directory&utm_campaign=dir_launch_dec3
+- New, optional: say whether you want short notes to food bloggers who keep "best recipe apps" lists, drafted in Gmail for you to send. That would be outreach before the gate, so it needs your go. Tagged URL pattern: https://forkslist.com/?utm_source=[blog-name]&utm_medium=blog&utm_campaign=blog_tips_dec
+- Optional: if you know anyone at Cabot, Lodge, Duke's or Better Than Bouillon (Summit Hill Foods), say so. None has a usable partnerships contact.
+
 ## Dec 3, 2026: partners and distribution run
 
 - Prospects: added 5 brands to PIPELINE.md (15 total), each with the catalog recipes that use the product and a contact path: Parmigiano Reggiano Consortium (Parmesan in 132 recipes; U.S. press office at Stuntman PR, named on a June 2026 release), Rao's Homemade (94 pasta recipes; media inbox raos@mbooth.com from Campbell's releases), Runamok Maple (36 maple recipes; info@ and foodservice@ on its own site), Cabot Creamery (34 cheddar recipes) and Lodge Cast Iron (26 skillet recipes). Cabot and Lodge have weak contact paths (a nonprofit form and an orders-only contact page), marked as such. Skipped Bianco DiNapoli (canned tomatoes, 25 recipes): no contact path found.
