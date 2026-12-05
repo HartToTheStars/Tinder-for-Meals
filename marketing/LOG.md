@@ -2,6 +2,71 @@
 
 Newest first. One entry per run.
 
+## Dec 4, 2026: weekly report
+
+Window: this week = Nov 27 to Dec 4 (rolling 7 days to Dec 5 00:10 UTC, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded). Last week = Nov 20 to Nov 27. Last week's raw counts still include crawlers from before the Nov 23 bot filter, so the second number in brackets is last week after the filter (Nov 23 18:00 to Nov 27).
+
+### Headline
+
+Google dropped forks from search on Nov 25. Daily impressions went from 392 (Nov 23) and 385 (Nov 24) to 6, 4, 2, 1, then 0 every day from Nov 29 to Dec 2. URL Inspection shows the two pages that earned most impressions and clicks (Almost-Classic Sweet Potato Casserole and /recipes/bon-appetit/) as "Crawled - currently not indexed", last crawled Nov 19. No manual action. robots.txt, status codes, canonicals and the sitemap (read Dec 2, 1,276 URLs, success) are all fine. Page indexing: 116 indexed, 1,150 not indexed (500 crawled and not indexed, 272 discovered and not indexed, 353 redirects, 25 alternate canonical, 1 soft 404). This is a quality decision by Google, not a technical block, and it explains the zero traffic since Nov 24. The Nov 27 guess that Thanksgiving searches ended was wrong.
+
+### Funnel, prod, distinct devices
+
+| Page type | Views | From google.com | Engaged | To app | Signups | Rounds | Votes | Shares | Sunday | Outbound | WoW views |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| /s/ recipe | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 333 [6] to 0 |
+| /recipes/ collection | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 [0] to 1 |
+| Guide pages | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 [0] to 0 |
+| / app | 12 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 246 [4] to 12 |
+
+- Last week after the filter, for comparison: /s/ 6 view devices (4 from google.com), 6 engaged, 6 outbound; / 4 view devices, 1 engaged.
+- 5 of the 12 home-page devices arrived within the same second (Dec 4 08:46 UTC) with no referrer. That is automated traffic the filter missed. Most of the rest are single views with no referrer.
+- One real device (84471ef7) came back on Nov 29 and Nov 30: 2 app swipes (1 keep), a click out to Half Baked Harvest, then /recipes/ and /recipes/christmas-cookies/. It was signed in (meals_user_swipes gained the same 2 swipes), so it is one of the 4 existing accounts.
+- Returning devices (2+ days): 1 this week, 0 last week.
+- Referrers: none this week. Last week: www.google.com (4 devices after the filter). No utm sources in either week.
+
+### Database (meals only)
+
+| Metric | This week | Last week | Total |
+| --- | --- | --- | --- |
+| New users (auth.users) | 0 | 0 | 4 |
+| meals_user_swipes | 2 | 0 | 224 |
+| meals_together rounds | 0 | 0 | 11 |
+| Sunday pick on | | | 4 (unchanged) |
+
+### GA4 (property forks, last 7 days)
+
+10 active users (down 65.5%), 21 views (down 30%), 16 sessions, all direct. Organic search 0 (13 sessions the week before). Users by city include Council Bluffs and Ashburn, which are data centers. Views: home 16, Almost-Classic Sweet Potato Casserole 2, Christmas cookies 2, winter soups 1.
+
+### Search Console (https://forkslist.com/, 28 days, data through Dec 2)
+
+13 clicks, 1,330 impressions, 1.0% CTR, average position 13.7. Every click and almost every impression happened before Nov 25. Clicks in the last 7 days of data: 0.
+
+Striking-distance queries: none with impressions since Nov 28. The 28-day list is unchanged from Nov 27 ("bonappetit recipes" 269 impressions at 8.7, "smitten kitchen appetizers" 14 at 9.1, "smitten kitchen sidecar" 9 at 9.3, and the /s/ pages listed then), but the pages behind them are no longer indexed. Snippet rewrites (backlog items 2 and 3 before today) cannot earn clicks until the pages are back in the index, so they move behind index recovery.
+
+### Experiments
+
+- E-002 (bot filter), read out today (due Dec 1). First-party prod view devices fell from about 1,490 in the 14 days before (about 745 a week, against about 7 GA4 users a week, ratio about 100x to 200x) to 11 in the 7 days after (Nov 23 18:00 to Nov 30 18:00) against about 29 GA4 users, a ratio of about 0.4. This week the ratio is 12 to 10, or 1.2. Both are far under the 5x line and inside or near the 0.5 to 3 target. Guardrail: google.com view devices went from 8 to 4, but Google stopped sending traffic to the whole site in the same week (GA4 organic also fell to 0), so the drop is not the filter's doing. Click and swipe events kept arriving. Confidence: high on the direction (a 100x change); the exact ratio is noisy at these counts. Decision: ship (keep track.js v2). Lesson: first-party counts now measure people, not crawlers, but bursts of headless visits still get through, so single-view, no-referrer devices should be read as possible bots.
+- E-003 (seasonal collections): not due (Dec 28). Early look: the four pages have no Search Console impressions yet, and given the site-wide drop they may not be indexed at all. The Dec 14 early check decides whether seasonal work continues.
+- E-001: still planned. /s/ pages had 0 human views this week.
+
+### Lessons
+
+- The biggest risk to the program is not click-through but whether Google keeps forks in its index at all. Ranking at positions 6 to 10 for a week did not mean the pages were safe: Google crawled them once (Nov 19), tested them in results, and dropped them about 6 days later.
+- Search was the only source of human traffic. With it gone, the site has one returning user and some bots. There is no second channel yet.
+- Pages that mostly restate another publisher's recipe (title, photo, link out) are the likeliest reason for "crawled, not indexed". The fix has to be content Google cannot find on bonappetit.com: forks' own swipe data, comparisons across publishers, and fewer, stronger pages.
+
+### Outreach gate
+
+Not met. GA4: 21 views in the last 7 days (about 74 in the 28 days to Nov 27) against 5,000 a month. Sunday subscribers: 4 against 300.
+
+### Needs Andrew
+
+- APPROVALS.md: nothing open. Gmail drafts: none (pre-gate). Deal decisions: none.
+- New, for your information: Google dropped forks' ranking pages from its index on Nov 25 (details above). The next build run works on index recovery (backlog 1). No action needed unless you want to steer it.
+- New, optional: link the Search Console property to GA4 (GA4 offers it as a 1-minute setup on its home page). It is an account setting change, so I did not do it. It would show which queries lead to engaged visits.
+- Still optional from earlier runs: Launching Next by hand, AlternativeTo and SaaSHub accounts, short notes to recipe-app bloggers, and any contact at Cabot, Lodge, Duke's or Better Than Bouillon.
+
 ## Dec 4, 2026: partners and distribution run
 
 - Prospects: added 5 brands to PIPELINE.md (20 total), each with the catalog recipes that use the product and a contact path: Maldon Salt (67 recipes with flaky salt, 7 name Maldon; marketing@maldonsaltusa.com, verified on its U.S. contact page), Bob's Red Mill (55 recipes with whole-grain flours, oats or cornmeal; influencer partnerships page linked from its media page, verified), Duke's Mayo (48 mayonnaise recipes; web form only, named marketing director from Jan 2026 coverage, unverified), Better Than Bouillon (90 broth or stock recipes, fits the winter soups page; consumer contact only, weak) and Mike's Hot Honey (74 honey recipes but none with hot honey; info@ verified; on hold).

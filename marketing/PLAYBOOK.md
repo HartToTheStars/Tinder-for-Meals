@@ -132,47 +132,51 @@ The site already has recipe pages, collections, /what-to-make-for-dinner/, /comp
 ## Backlog (top is next)
 
 Each build item ships as an experiment (see Test and learn). Reorder by what past readouts taught.
-Reordered Nov 27 after the second report: Search Console impressions grew about 6x (225 to 1,320 in
-28 days), driven by Thanksgiving recipes and the Bon Appetit collection, then traffic fell to zero
-after Nov 24. Seasonal pages and click-through on pages that already rank now matter most.
+Reordered Dec 4 after the third report: Google dropped forks from its index on Nov 25. Impressions went
+from about 390 a day to 0 by Nov 29, and the top pages are "Crawled - currently not indexed" (last crawl
+Nov 19, no manual action, nothing technically blocked). Snippet and striking-distance work cannot earn
+clicks while the pages are out of the index, so index recovery comes first, and a second traffic source
+matters more than before.
 
-0. Measurement. (a) DONE Nov 23 (track.js v2, E-002). Exclude `props ? 'bot'` rows and device
-   68f5a922-ad2a-4142-923d-47928709cb58 (the Nov 27 report check) in reports. (b) Partly done: `view`
+0. Measurement. (a) DONE Nov 23 (track.js v2, E-002, read out Dec 4: ship). Exclude `props ? 'bot'` rows
+   and check devices 68f5a922-ad2a-4142-923d-47928709cb58 and 9f57c4ea-0c71-4123-9f20-bdec290d5644 in reports. (b) Partly done: `view`
    confirmed from a real Chrome session Nov 27; `click` and `swipe` have real prod rows. Still open:
    signup, round_start, round_vote, share, sunday. Needs a human session or the first real rows.
    First clean 14-day baseline ends Dec 7.
-1. DONE Nov 30 (E-003): Christmas and winter seasonal collections: Christmas cookies, holiday appetizers, New Year's Eve
-   snacks, cozy winter soups. Christmas is 4 weeks out, inside the 3 to 5 week window. Thanksgiving
-   recipe pages ranked 6 to 10 within days of the sitemap read, so seasonal pages are the fastest
-   proven source of clicks. Link them from / and the matching publisher collections.
-   Follow-ups: Valentine's dinner for two and Super Bowl snacks are due by Jan 10 to 20 (3 to 5 weeks out),
-   using the SEASON list in tools/seo/build.js. Retire or relabel the Christmas pages in January (keep the URLs
-   for next year). Exclude check device 9f57c4ea-0c71-4123-9f20-bdec290d5644 (Nov 30 build check) in reports.
-2. Search Console striking distance, starting with click-through: /recipes/bon-appetit/ had 269
+1. Index recovery (H-7). Make the pages Google can index worth indexing, and stop asking it to index the
+   rest. (a) Add content only forks has to collections and the best /s/ pages: keep rate from real swipes
+   once there are enough, "people who kept this also kept", cross-publisher comparisons, a written intro
+   that is not the publisher's text. (b) Shrink the sitemap to the strongest pages (collections with 12+
+   recipes, seasonal pages, guides, and /s/ pages that earned impressions) and mark thin /s/ pages noindex
+   until they carry original content. (c) Request indexing in Search Console for the top 10 pages after
+   (a) ships. SEO before/after: indexed pages and impressions, 28 days, against the Nov 18 to 24 week.
+2. A second traffic source that does not depend on Google: Swipe Together share links from recipe and
+   collection pages (old item 8), and share cards for decks. Before/after on round_start and share.
+3. DONE Nov 30 (E-003): Christmas and winter seasonal collections. Early check Dec 14, readout Dec 28.
+   Follow-ups: Valentine's dinner for two and Super Bowl snacks are due by Jan 10 to 20, but only build them
+   if the Dec 14 check shows the seasonal pages got indexed. Retire or relabel the Christmas pages in
+   January (keep the URLs). Exclude check device 9f57c4ea-0c71-4123-9f20-bdec290d5644 in reports.
+4. Search Console striking distance, after the pages are indexed again: /recipes/bon-appetit/ had 269
    impressions for "bonappetit recipes" at position 8.7 and no clicks. Rewrite its title and meta
    description to offer what bonappetit.com does not ("swipe 189 Bon Appetit dinners, keep the ones you
-   want"), then the other collections Google shows at 8 to 25 (smitten-kitchen-appetizers,
-   smitten-kitchen-drinks, half-baked-harvest-appetizers, half-baked-harvest-desserts, dairy-free):
-   titles and H1s in the query wording, intro copy, more cards, FAQ, internal links. SEO test vs an
-   untouched set of publisher collections (H-4).
-3. Recipe-page snippets for the /s/ pages at positions 8 to 11 (broccoli slaw, pasta e ceci, maple bourbon
-   chicken, bourbon caramel apple pie, honey mustard chicken, candied bacon pinwheels): titles in the
-   "[publisher] [dish]" wording people search, since that is the pattern of every click so far.
-4. More publisher-by-category collections (Smitten Kitchen soups, Half Baked Harvest pasta, Bon Appetit
-   chicken, and so on) where the catalog has 12+ recipes (H-2).
-5. Diet collections Google already associates with forks but where no page targets the query:
-   dairy-free dinners, dairy-free appetizers, gluten-free vegetarian dinners (H-5).
-6. Ingredient pages for the top 20 ingredients across the catalog ("recipes with chicken thighs").
-7. Move the deck above "Get the recipe" on /s/ pages, or add a "swipe more like this" step before the
-   click-out (H-1). 6 of 6 engaged search visitors this week clicked out and none swiped.
-8. "Start a round with these" link on every collection and recipe page, into Swipe Together.
+   want"), then smitten-kitchen-appetizers, smitten-kitchen-drinks, half-baked-harvest-appetizers,
+   half-baked-harvest-desserts, dairy-free (H-4). Can share a build with item 1(a).
+5. Recipe-page snippets for the /s/ pages that were at positions 8 to 11 (broccoli slaw, pasta e ceci,
+   maple bourbon chicken, bourbon caramel apple pie, honey mustard chicken, candied bacon pinwheels),
+   in the "[publisher] [dish]" wording, after they are indexed again.
+6. Move the deck above "Get the recipe" on /s/ pages, or add a "swipe more like this" step before the
+   click-out (H-1).
+7. Sunday email signup moments in the app (after a match, after 10 keeps).
+8. Monthly data post: most-kept dinners of the month. Also original content for item 1 and a reason for
+   other sites to link to forks.
 9. /compare/ variants for "[publisher] alternatives" and "apps like [publisher]" (H-3).
-10. Sunday email signup moments in the app (after a match, after 10 keeps).
-11. /partners/ media kit page with live numbers (noindex until the outreach gate).
-12. Directory submissions: Product Hunt prep (draft only, launch needs Andrew), AlternativeTo, SaaSHub,
-    recipe-app roundups and food blogs that take tips by form.
-13. Monthly data post: most-kept dinners of the month.
-14. Prospect list: 40 brands with a named contact path each (20 so far, Dec 4).
+10. More publisher-by-category collections where the catalog has 12+ recipes (H-2). Held until item 1
+    shows Google will index new collections; more thin pages may make the problem worse.
+11. Diet collections (dairy-free dinners, dairy-free appetizers, gluten-free vegetarian) (H-5). Same hold.
+12. Ingredient pages for the top 20 ingredients. Same hold.
+13. /partners/ media kit page with live numbers (noindex until the outreach gate).
+14. Directory submissions: free no-account directories have run out (Dec 4). Remaining paths need Andrew.
+15. Prospect list: 40 brands with a named contact path each (20 so far, Dec 4).
 
 ### Hypotheses from the data
 
@@ -195,3 +199,10 @@ after Nov 24. Seasonal pages and click-through on pages that already rank now ma
 - H-6 (Nov 27): Seasonal recipe searches drive most clicks and stop right after the holiday. If seasonal
   collections are published 3 to 5 weeks ahead and linked from the home page, Christmas week clicks
   exceed Thanksgiving week's 13.
+- H-7 (Dec 4): Google dropped the pages that ranked (Nov 25) because most of forks' 1,276 pages restate a
+  publisher's recipe with little of forks' own. If the sitemap is cut to the strongest pages, thin pages are
+  noindexed, and the rest gain content only forks has (swipe data, cross-publisher comparisons), then indexed
+  pages rise from 116 and daily impressions return to at least 100 within 28 days of the change.
+- H-8 (Dec 4): Search is forks' only human traffic source. If every recipe and collection page offers
+  "decide with someone" (a Swipe Together link with a share card), round_start and share rows appear from
+  non-search visitors, giving a channel Google cannot switch off.
