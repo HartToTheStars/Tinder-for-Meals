@@ -6,6 +6,8 @@ under supabase/sql), hosted on here.now.
 
 ## Rules from Andrew
 
+- **Before any design, copy or UI change, read Andrew's live taste file (/topics/taste.md in Claude memory) if you can reach it; otherwise read TASTE.md. Say which one you used.**
+
 - **Every design request runs through the `frontend-design` skill first**, then the project's
   `frontend-ux` skill. This covers new screens, flows, buttons, sheets, copy placement, animations and comps.
   - `frontend-design` is Anthropic's skill at `/mnt/skills/public/frontend-design/SKILL.md`. It may not
