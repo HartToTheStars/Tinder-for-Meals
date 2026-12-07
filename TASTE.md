@@ -29,3 +29,6 @@ Read this before any design, copy or UI change (see CLAUDE.md for which copy win
 - Short, warm, plain, friendly.
 - Name the concrete thing.
 - Refine his text; don't replace it.
+
+## Forks exceptions (Andrew, Dec 7)
+- Keep Inter as the UI font and the "·" separator (for example "Keeps · 60"). They're part of forks' established look, so leave them as they are even though the general rules above flag them.
