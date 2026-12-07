@@ -14,7 +14,9 @@ const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://forkslist.com";
 const SUPABASE_URL = "https://dmwsylofgfocmbqvmgfe.supabase.co";
 const ANON = fs.readFileSync(path.join(ROOT, "tools", "og", "render.js"), "utf8").match(/const ANON = "([^"]+)"/)[1];
-const CSS = "/seo.css?v=7";
+const CSS = "/seo.css?v=8";
+const SIGNALS = JSON.parse(fs.readFileSync(path.join(__dirname, "signals.json"), "utf8"));
+const MIN_INDEX = 12; // collections smaller than this stay reachable but are noindex and out of the sitemap
 const ICONS = Function(`return ${fs.readFileSync(path.join(ROOT, "icons.js"), "utf8").match(/export const ICONS = (\{[\s\S]*?\n\});/)[1]}`)();
 const TAG_ICON = [["kid", "baby", "Kid friendly"], ["quick", "timer", "Under 30 min"], ["protein", "drumstick", "Protein-forward"],
   ["vegetarian", "carrot", "Vegetarian"], ["vegan", "sprout", "Vegan"], ["gluten-free", "wheat-off", "Gluten-free"], ["dairy-free", "milk-off", "Dairy-free"]];
@@ -52,9 +54,44 @@ const TAGS = {
 };
 const DIET = new Set(["vegetarian", "vegan", "gluten-free", "dairy-free"]);
 
+
+// ---------- facts only forks has (computed across publishers from the catalog and from swipes) ----------
+// A usable ingredient list has 3+ short lines. Some harvested rows hold a whole post in one line; those are skipped.
+// Some sources split a line at its commas ("2 medium onions", "peeled", "halved"), so prep fragments are dropped
+// before counting: lines that start lowercase, or with a number followed by a prep word.
+const PREP = /^[a-z(]|^\d+\s+(cut|thinly|finely|coarsely|peeled|halved|divided|chopped|sliced|trimmed|quartered|smashed|minced|diced|grated|crushed|torn|reserved|left|whole|separated|juiced|zested)\b/;
+const cleanIng = (a) => {
+  if (!Array.isArray(a) || a.length < 3 || !a.every((l) => typeof l === "string" && l.length < 220)) return null;
+  const kept = a.map((l) => l.trim()).filter((l) => l && !PREP.test(l));
+  return kept.length >= 3 ? kept : null;
+};
+// Drinks filed under another course would look odd in a "fastest dinners" list.
+const DRINKISH = /\b(sour|fizz|margaritas?|martinis?|lemonade|americanos?|mai tai|cocktails?|spritz|eggnog|toddy|punch|sidecar|manhattan|paloma|negroni|mojito|sangria|smoothie|latte|hot chocolate|irish cream)\b/i;
+// Ingredient words people recognize, most specific first within a family. [label, pattern, staple?]
+const ING = [
+  ["garlic", /\bgarlic\b/i, 1], ["olive oil", /\bolive oil\b/i, 1], ["butter", /\bbutter\b(?! lettuce|milk|nut)/i, 1], ["lemon", /\blemons?\b/i, 1], ["onion", /\bonions?\b/i, 1],
+  ["eggs", /\beggs?\b(?!plant)/i, 1], ["flour", /\bflour\b/i, 1], ["sugar", /\bsugar\b/i, 1], ["black pepper", /\bblack pepper\b/i, 1], ["vanilla", /\bvanilla\b/i, 1],
+  ["Parmesan", /\bparm(esan|igiano)\b/i], ["chicken", /\bchicken (thighs?|breasts?|legs?|wings?|drumsticks?)\b|\bwhole chicken\b|\bground chicken\b|\brotisserie chicken\b/i], ["tomatoes", /\btomato(es)?\b/i],
+  ["lime", /\blimes?\b/i], ["ginger", /\bginger\b/i], ["cilantro", /\bcilantro\b/i], ["basil", /\bbasil\b/i], ["parsley", /\bparsley\b/i], ["thyme", /\bthyme\b/i], ["rosemary", /\brosemary\b/i],
+  ["honey", /\bhoney\b/i], ["maple syrup", /\bmaple syrup\b/i], ["soy sauce", /\bsoy sauce\b|\btamari\b/i], ["cumin", /\bcumin\b/i], ["paprika", /\bpaprika\b/i], ["cinnamon", /\bcinnamon\b/i],
+  ["chocolate", /\bchocolate\b/i], ["cocoa", /\bcocoa\b/i], ["heavy cream", /\bheavy cream\b|\bwhipping cream\b/i], ["cream cheese", /\bcream cheese\b/i], ["yogurt", /\byogurt\b/i], ["sour cream", /\bsour cream\b/i],
+  ["feta", /\bfeta\b/i], ["mozzarella", /\bmozzarella\b/i], ["cheddar", /\bcheddar\b/i], ["goat cheese", /\bgoat cheese\b/i], ["ricotta", /\bricotta\b/i],
+  ["bacon", /\bbacon\b/i], ["sausage", /\bsausage\b/i], ["ground beef", /\bground beef\b/i], ["steak", /\bsteaks?\b/i], ["pork", /\bpork\b/i], ["shrimp", /\bshrimp\b/i], ["salmon", /\bsalmon\b/i],
+  ["pasta", /\bpasta\b|\bspaghetti\b|\bpenne\b|\brigatoni\b|\borzo\b|\blinguine\b|\bfettuccine\b|\bnoodles\b/i], ["rice", /\brice\b(?! vinegar| wine)/i], ["chickpeas", /\bchickpeas?\b/i], ["white beans", /\b(white|cannellini) beans\b/i], ["black beans", /\bblack beans\b/i], ["lentils", /\blentils?\b/i],
+  ["potatoes", /\bpotato(es)?\b(?<!sweet potato(es)?)/i], ["sweet potatoes", /\bsweet potato(es)?\b/i], ["mushrooms", /\bmushrooms?\b/i], ["spinach", /\bspinach\b/i], ["kale", /\bkale\b/i], ["broccoli", /\bbroccoli\b/i],
+  ["cauliflower", /\bcauliflower\b/i], ["zucchini", /\bzucchini\b/i], ["bell pepper", /\bbell peppers?\b/i], ["jalapeño", /\bjalape[nñ]os?\b/i], ["avocado", /\bavocados?\b/i], ["corn", /\bcorn\b(?! ?starch| syrup|meal)/i],
+  ["carrots", /\bcarrots?\b/i], ["squash", /\bsquash\b/i], ["cabbage", /\bcabbage\b/i], ["scallions", /\bscallions?\b|\bgreen onions?\b/i], ["shallots", /\bshallots?\b/i],
+  ["apples", /\bapples?\b(?! cider)/i], ["berries", /\b(straw|blue|rasp|black)berries\b/i], ["pecans", /\bpecans?\b/i], ["walnuts", /\bwalnuts?\b/i], ["almonds", /\balmonds?\b/i], ["peanut butter", /\bpeanut butter\b/i],
+  ["coconut milk", /\bcoconut milk\b/i], ["tahini", /\btahini\b/i], ["miso", /\bmiso\b/i], ["harissa", /\bharissa\b/i], ["bourbon", /\bbourbon\b/i], ["tequila", /\btequila\b/i], ["gin", /\bgin\b/i], ["vodka", /\bvodka\b/i],
+  ["pumpkin", /\bpumpkin\b(?! seeds?)/i], ["oats", /\boats\b/i], ["brown sugar", /\bbrown sugar\b/i], ["puff pastry", /\bpuff pastry\b/i], ["tortillas", /\btortillas?\b/i],
+];
+const ingOf = (r) => { if (!r.ing) return []; const t = r.ing.join("\n"); return ING.filter(([, re]) => re.test(t)).map(([l]) => l); };
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
+const keptN = (r) => (SIGNALS.kept[r.id] || [0])[0];
+
 // ---------- page chrome ----------
 const LOGO = `<div class="brand"><a class="logo" href="/" aria-label="forks home">forks<span>.</span></a><p class="tagline">meet your next meal.</p></div>`;
-function page({ title, desc, canonical, image = `${ORIGIN}/og/site.jpg`, imageAlt = "forks. meet your next meal.", body, ld = [], extraHead = "" }) {
+function page({ title, desc, canonical, image = `${ORIGIN}/og/site.jpg`, imageAlt = "forks. meet your next meal.", body, ld = [], extraHead = "", noindex = false }) {
   const ldTag = ld.length ? `<script type="application/ld+json">${JSON.stringify(ld.length === 1 ? { "@context": "https://schema.org", ...ld[0] } : { "@context": "https://schema.org", "@graph": ld }).replace(/</g, "\\u003c")}</script>\n` : "";
   return `<!doctype html>
 <html lang="en">
@@ -64,7 +101,7 @@ function page({ title, desc, canonical, image = `${ORIGIN}/og/site.jpg`, imageAl
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
-<meta name="theme-color" content="#f7f1e8">
+${noindex ? `<meta name="robots" content="noindex,follow">\n` : ""}<meta name="theme-color" content="#f7f1e8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="forks.">
 <meta property="og:title" content="${esc(title.replace(/ \| forks\.$/, ""))}">
@@ -122,7 +159,7 @@ const card = (r) => `<li><a class="card" href="/s/${r.id}/">
 
 // ---------- data ----------
 async function load() {
-  const q = "select=id,url,title,description,image,source,category,tags,total_minutes,published_at,created_at&is_recipe=is.true&is_roundup=is.false&image=not.is.null&order=published_at.desc.nullslast,id.asc";
+  const q = "select=id,url,title,description,image,source,category,tags,ingredients,total_minutes,published_at,created_at&is_recipe=is.true&is_roundup=is.false&image=not.is.null&order=published_at.desc.nullslast,id.asc";
   const rows = process.env.RECIPES_JSON
     ? JSON.parse(fs.readFileSync(process.env.RECIPES_JSON, "utf8"))
     : await (async () => {
@@ -138,7 +175,7 @@ async function load() {
   if (!Array.isArray(rows)) throw new Error(`recipes query failed: ${JSON.stringify(rows).slice(0, 200)}`);
   return rows.filter((r) => r.url && !JUNK.test(r.title)).map((r) => ({
     ...r, title: smartTitle(r.title), image: fixImg(r.image), category: r.category || "main",
-    tags: (r.tags || []).filter((t) => TAGS[t]), description: ((d) => (d && !/[.!?…"”)]$/.test(d) ? `${d}…` : d))((r.description || "").trim()),
+    tags: (r.tags || []).filter((t) => TAGS[t]), ing: cleanIng(r.ingredients), ingredients: undefined, description: ((d) => (d && !/[.!?…"”)]$/.test(d) ? `${d}…` : d))((r.description || "").trim()),
   }));
 }
 
@@ -260,6 +297,65 @@ async function load() {
   const colsFor = (r) => cols.filter((c) => c.items.includes(r)).sort((a, b) => (b.kind === "season") - (a.kind === "season"));
   const seasonCols = cols.filter((c) => c.kind === "season");
 
+  // ---------- which pages ask to be indexed (E-004) ----------
+  // Collections: 12+ recipes, seasonal pages, or pages that earned impressions. Recipe pages: only the ones forks
+  // has something of its own to say about (kept 2+ times in swipes) or that earned impressions. The rest stay
+  // live and linked, with noindex,follow, and out of the sitemap.
+  const colIndexed = (c) => c.items.length >= MIN_INDEX || c.kind === "season" || SIGNALS.earned.recipes.includes(c.slug);
+  const sIndexed = (r) => keptN(r) >= 2 || SIGNALS.earned.s.includes(r.id);
+
+  // ---------- facts for a group of recipes ----------
+  const ingCache = new Map(recipes.map((r) => [r, ingOf(r)]));
+  const STAPLE = new Set(ING.filter((i) => i[2]).map((i) => i[0]));
+  const ingAll = {};
+  for (const r of recipes) for (const l of ingCache.get(r)) ingAll[l] = (ingAll[l] || 0) + 1;
+  const link = (r, extra = "") => `<a href="/s/${r.id}/" data-track="col-facts">${esc(r.title)}</a>${extra}`;
+  const times = (n) => (n === 2 ? "twice" : `${n} times`);
+  function colFacts(c) {
+    const rows = [];
+    const drinks = c.cat === "drink" || /drink|cocktail/.test(c.slug);
+    const ok = (r) => drinks || !DRINKISH.test(r.title);
+    const bySrc = sources.map((s) => [s, c.items.filter((r) => r.source === s).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+    if (bySrc.length > 1) rows.push(["Where they come from", `${esc(list(bySrc.map(([s, n]) => `${n} from ${s}`)))}.`]);
+    const withIng = c.items.filter((r) => r.ing);
+    if (withIng.length >= 8) {
+      const cnt = {};
+      for (const r of withIng) for (const l of ingCache.get(r)) cnt[l] = (cnt[l] || 0) + 1;
+      const top = Object.entries(cnt).filter(([l, n]) => !STAPLE.has(l) && n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      if (top.length >= 3) rows.push(["What you'll cook with most", `Of the ${withIng.length} recipes here with a full ingredient list, ${esc(list(top.map(([l, n]) => `${n} use ${l}`)))}.`]);
+      const perSrc = bySrc.map(([s]) => [s, withIng.filter((r) => r.source === s).map((r) => r.ing.length)]).filter(([, a]) => a.length >= 5).map(([s, a]) => [s, median(a)]).sort((a, b) => b[1] - a[1]);
+      if (perSrc.length >= 2 && perSrc[0][1] - perSrc[perSrc.length - 1][1] >= 2) {
+        rows.push(["How long the ingredient lists run", `The typical ${esc(perSrc[0][0])} recipe here has ${perSrc[0][1]} ingredients. The typical ${esc(perSrc[perSrc.length - 1][0])} recipe has ${perSrc[perSrc.length - 1][1]}.`]);
+      } else {
+        const short = withIng.filter(ok).sort((a, b) => a.ing.length - b.ing.length).slice(0, 3);
+        rows.push(["How long the ingredient lists run", `The typical recipe here has ${median(withIng.map((r) => r.ing.length))} ingredients. The shortest lists: ${short.map((r) => link(r, ` (${r.ing.length} ingredients)`)).join(", ")}.`]);
+      }
+    }
+    const timed = c.items.filter((r) => r.total_minutes && ok(r));
+    if (timed.length >= 5 && c.tag !== "quick") {
+      const fast = [...timed].sort((a, b) => a.total_minutes - b.total_minutes).slice(0, 3);
+      rows.push(["How long they take", `${timed.length} of these recipes list a time, and half of those are ready in ${median(timed.map((r) => r.total_minutes))} minutes or less. The fastest: ${fast.map((r) => link(r, ` (${r.total_minutes} min)`)).join(", ")}.`]);
+    }
+    const kept = c.items.filter((r) => keptN(r) >= 2 && ok(r)).sort((a, b) => keptN(b) - keptN(a)).slice(0, 5);
+    if (kept.length >= 2) rows.push(["Kept most on forks", `People swiping on forks have kept these more than once: ${kept.map((r) => link(r, ` (${times(keptN(r))})`)).join(", ")}.`]);
+    return rows.length >= 2 ? `<section aria-labelledby="factsT"><h2 id="factsT">What's in these ${c.items.length} recipes</h2>
+<dl class="faq">${rows.map(([q, a]) => `<dt>${q}</dt><dd>${a}</dd>`).join("")}</dl>
+<p class="r-note">Counted by forks from each recipe's ingredient list and from swipes on forks, ${new Date(SIGNALS.asof + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}.</p></section>` : "";
+  }
+  // One or two sentences forks can say about a single recipe.
+  function recipeFacts(r) {
+    const out = [];
+    const k = keptN(r);
+    if (k >= 2) out.push(`Kept ${times(k)} by people swiping on forks.`);
+    if (r.ing) {
+      const mine = ingCache.get(r).filter((l) => !STAPLE.has(l)).sort((a, b) => ingAll[a] - ingAll[b]).slice(0, 3);
+      const peers = recipes.filter((x) => x.category === r.category && x.ing).map((x) => x.ing.length);
+      const med = median(peers), cat = CATS[r.category] || CATS.main;
+      out.push(`${r.ing.length} ingredients${mine.length >= 2 ? `, including ${list(mine)}` : ""}. The typical ${cat.one} on forks has ${med}.`);
+    }
+    return out.join(" ");
+  }
+
   // ---------- recipe pages ----------
   const ids = [];
   for (const r of recipes) {
@@ -274,6 +370,7 @@ async function load() {
     const more = colsFor(r).filter((c) => c.kind !== "course").slice(0, 8);
     const lead = r.description || `A ${tagNames.length ? `${tagNames.map((t) => t.toLowerCase()).join(", ")} ` : ""}${cat.one} from ${r.source}.`;
     const desc = `${r.description ? `${r.description.replace(/\.?$/, ".")} ` : ""}${r.title} from ${r.source}${r.total_minutes ? `, ready in ${r.total_minutes} minutes` : ""}. See it on forks, then cook it from ${r.source}.`.slice(0, 300);
+    const facts = recipeFacts(r);
     const trail = [["Recipes", "/recipes/"], ...(catCol ? [[catCol.h1, `/recipes/${catCol.slug}/`]] : []), [r.title, `/s/${r.id}/`]];
     const body = `${crumbs(trail)}
 <article class="recipe">
@@ -287,6 +384,7 @@ async function load() {
       <a class="btn" href="${esc(r.url)}" rel="noopener">Get the recipe on ${esc(r.source)}</a>
       <a class="btn btn-ghost" id="swipeMore" href="/?r=${r.id}">Swipe more like this</a>
     </div>
+    ${facts ? `<p class="r-own">${esc(facts)}</p>` : ""}
     ${r.tags.some((t) => DIET.has(t)) ? `<p class="r-note">Diet tags come from the recipe's ingredient list. Check the original before cooking for allergies.</p>` : ""}
   </div>
 </article>
@@ -307,7 +405,7 @@ ${related.length ? `<section aria-labelledby="relT"><h2 id="relT">More ${esc(cat
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "index.html"), page({
       title: `${r.title} | forks.`, desc, canonical: `${ORIGIN}/s/${r.id}/`,
-      image: hasOg(r.id) ? `${ORIGIN}/og/${r.id}.jpg` : `${ORIGIN}/og/site.jpg`, imageAlt: r.title, body,
+      image: hasOg(r.id) ? `${ORIGIN}/og/${r.id}.jpg` : `${ORIGIN}/og/site.jpg`, imageAlt: r.title, body, noindex: !sIndexed(r),
       ld: [crumbLd(trail), { "@type": "WebPage", name: r.title, url: `${ORIGIN}/s/${r.id}/`, description: desc,
         primaryImageOfPage: r.image, isBasedOn: r.url, about: { "@type": "Thing", name: r.title }, publisher: { "@type": "Organization", name: "forks.", url: ORIGIN } }],
     }));
@@ -357,6 +455,7 @@ ${related.length ? `<section aria-labelledby="relT"><h2 id="relT">More ${esc(cat
 <script>(function(){var e=document.getElementById("swDeck");try{var d=JSON.parse(e.textContent);for(var i=d.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=d[i];d[i]=d[j];d[j]=t;}e.textContent=JSON.stringify(d).replace(/</g,"\\u003c");}catch(x){}})();</script>
 <script src="${SWJS}" defer></script>
 <section aria-labelledby="allT"><h2 id="allT">All ${c.items.length} ${esc(s.noun)}</h2><ul class="grid">${shown.map(card).join("")}</ul></section>
+${colFacts(c)}
 <section aria-labelledby="faqT"><h2 id="faqT">Questions</h2>
 <dl class="faq">${s.faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join("")}</dl></section>
 <section class="chips-sec" aria-labelledby="sibT"><h2 id="sibT">More for the season</h2><ul class="chips">${more.map(([n, h]) => `<li><a href="${h}">${esc(n)}</a></li>`).join("")}</ul></section>`;
@@ -386,12 +485,13 @@ ${related.length ? `<section aria-labelledby="relT"><h2 id="relT">More ${esc(cat
   <div class="cd-go"><a class="btn" href="${c.app}">Swipe these ${c.items.length}</a><p>Faster than scrolling. Or browse the list below.</p></div>
 </section>
 <ul class="grid">${shown.map(card).join("")}</ul>
+${colIndexed(c) ? colFacts(c) : ""}
 ${siblings.length ? `<section class="chips-sec" aria-labelledby="sibT"><h2 id="sibT">Related collections</h2><ul class="chips">${siblings.map((o) => `<li><a href="/recipes/${o.slug}/">${esc(o.h1)}</a></li>`).join("")}</ul></section>` : ""}`;
     const dir = path.join(ROOT, "recipes", c.slug);
     fs.mkdirSync(dir, { recursive: true });
     const desc = c.intro.slice(0, 300);
     fs.writeFileSync(path.join(dir, "index.html"), page({
-      title: `${c.title} (${c.items.length}) | forks.`, desc, canonical: `${ORIGIN}/recipes/${c.slug}/`, body,
+      title: `${c.title} (${c.items.length}) | forks.`, desc, canonical: `${ORIGIN}/recipes/${c.slug}/`, body, noindex: !colIndexed(c),
       ld: [crumbLd(trail), { "@type": "CollectionPage", name: c.h1, url: `${ORIGIN}/recipes/${c.slug}/`, description: desc,
         mainEntity: { "@type": "ItemList", numberOfItems: shown.length, itemListElement: shown.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: `${ORIGIN}/s/${r.id}/`, name: r.title })) } }],
     }));
@@ -556,8 +656,8 @@ ${group(["like"], "If you like a site")}`,
     [`${ORIGIN}/what-to-make-for-dinner/`, today, "daily", "0.8"],
     [`${ORIGIN}/compare/`, null, "monthly", "0.7"],
     [`${ORIGIN}/recipes/`, today, "weekly", "0.8"],
-    ...cols.map((c) => [`${ORIGIN}/recipes/${c.slug}/`, today, "weekly", "0.7"]),
-    ...recipes.map((r) => [`${ORIGIN}/s/${r.id}/`, day(r.published_at || r.created_at), "monthly", "0.6"]),
+    ...cols.filter(colIndexed).map((c) => [`${ORIGIN}/recipes/${c.slug}/`, today, "weekly", "0.7"]),
+    ...recipes.filter(sIndexed).map((r) => [`${ORIGIN}/s/${r.id}/`, day(r.published_at || r.created_at), "monthly", "0.6"]),
     [`${ORIGIN}/sources.html`, null, "monthly", "0.4"],
   ];
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
@@ -565,5 +665,5 @@ ${group(["like"], "If you like a site")}`,
 ${urls.map(([u, m, f, p]) => `  <url><loc>${u}</loc>${m ? `<lastmod>${m}</lastmod>` : ""}<changefreq>${f}</changefreq><priority>${p}</priority></url>`).join("\n")}
 </urlset>
 `);
-  console.log(`${ids.length} recipe pages, ${cols.length} collections, ${urls.length} sitemap urls`);
+  console.log(`${ids.length} recipe pages (${recipes.filter(sIndexed).length} indexable), ${cols.length} collections (${cols.filter(colIndexed).length} indexable), ${urls.length} sitemap urls`);
 })();

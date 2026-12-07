@@ -16,6 +16,18 @@ Newest first. Template:
 - Lesson:
 ```
 
+## E-004: Index recovery: fewer, stronger pages with facts only forks has
+- Status: planned (written Dec 7, 2026, before the build)
+- Hypothesis: If the sitemap is cut to the strongest pages, thin pages are marked noindex, and the pages left carry facts only forks can compute (publisher mix, most-used ingredients, ingredient-list length by publisher, cook times, recipes kept more than once in swipes), then Google indexes more of forks and impressions return, because the Nov 25 drop was a quality call on 1,276 pages that mostly restate a publisher's recipe (H-7).
+- Primary metric / guardrail: Search Console indexed pages (116 on Dec 4) and average daily impressions (0 since Nov 29). Guardrail: the 65 collections and guide pages that stay indexable must not lose indexed status (check URL Inspection on /recipes/bon-appetit/, /recipes/dinners/ and /recipes/winter-soups/), and first-party click devices on /s/ and /recipes/ must not fall below the baseline. Secondary: `click` rows with `el = col-facts` (links inside the new facts section; start at 0).
+- Pages and method: SEO before/after, 28 days, against the Nov 18 to 24 week (about 390 impressions a day, the last full week in the index). Changed: sitemap 1,276 URLs to 116. Indexable: 65 of 77 collections (12+ recipes, seasonal, or earned impressions), 45 of 1,388 /s/ pages (kept 2+ times in swipes, or earned impressions before Nov 25), plus the home page, hub and guides. Everything else stays live and linked with `noindex,follow`. 61 collections gain a "What's in these N recipes" section; 787 /s/ pages gain one line on ingredient count and standout ingredients, and kept counts where they exist. No untouched control group exists (the whole site is out of the index), so this is directional. Not an A/B test: /recipes/ and /s/ pages had 8 human view devices in 14 days (far under 400 a week).
+- Baseline (14 days to Dec 7, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded): /s/ 8 views from 7 devices (4 devices from google.com, all before Nov 25), 4 clicks from 3 devices. /recipes/ 1 view device, 0 clicks. Guides 0. App (/): 40 views from 26 devices, 31 swipes from 2 devices, 3 signup events, 1 round_start, 14 round_vote, 1 share. Search Console (Dec 4 report, data through Dec 2): 116 indexed, 1,150 not indexed (500 crawled and not indexed, 272 discovered and not indexed), 0 impressions a day since Nov 29, 0 clicks in the last 7 days of data.
+- Minimum effect worth acting on: indexed collections rise (any of the three guardrail pages back to "indexed") and impressions reach 100 a day or more within 28 days. If impressions are still 0 on Jan 4, the fix is not page selection: move effort to the second traffic source (backlog 2) and the monthly data post (backlog 8).
+- Started / readout date: readout Jan 4, 2027. Early check in the Dec 14 and Dec 21 weekly reports (URL Inspection on the three guardrail pages and the sitemap's read date).
+- Result:
+- Decision:
+- Lesson:
+
 ## E-003: Christmas and winter seasonal collections
 - Status: running (started Nov 30, 2026, prod version 01M8PQADNHVFJN7ENK1VJC3VKY)
 - Hypothesis: If forks publishes seasonal collections 3 to 5 weeks before the season (Christmas cookies, holiday appetizers, New Year's Eve cocktails and snacks, cozy winter soups), each led by an on-page swipe deck and linked from the home page, the hub, publisher collections and every matching recipe page, then Search Console clicks in Christmas week beat Thanksgiving week, because seasonal "[dish]" searches drove almost every click so far (H-6).

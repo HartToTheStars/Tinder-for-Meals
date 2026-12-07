@@ -46,7 +46,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px 48px; }
 .r-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
 .r-facts li { font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
 .r-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.r-own { font-size: 15px; margin-top: 20px; max-width: 52ch; }
 .r-note { font-size: 13px; color: var(--muted); margin-top: 14px; max-width: 52ch; }
+.faq + .r-note { margin-top: 18px; }
 
 /* Sections */
 section { margin-top: 36px; }
