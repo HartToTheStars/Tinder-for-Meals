@@ -2,6 +2,30 @@
 
 Newest first. One entry per run.
 
+## Dec 7, 2026: build run, index recovery (E-004)
+
+Item: backlog 1 (index recovery, H-7), parts (a) and (b). No experiment was due for a ship, revert or iterate decision (E-003 reads out Dec 28, E-001 is still planned). No signed deal in PIPELINE.md.
+
+- Shipped to production (version 01M98R6Y9ACSYXYWSX7VGZ5269, commit 420a81fc):
+  - Sitemap cut from 1,276 URLs to 116: home, hub, 3 guides, sources, 65 collections and 45 recipe pages.
+  - Indexable collections: 12+ recipes, seasonal, or earned impressions (65 of 77). The 12 smaller ones stay live and linked with `noindex,follow`.
+  - Indexable recipe pages: kept 2+ times in swipes (39) or earned impressions before Nov 25 (7), 45 in all after overlap. The other 1,343 stay live and linked with `noindex,follow`.
+  - 61 collections gained a "What's in these N recipes" section computed by forks: publisher mix, most-used ingredients, ingredient-list length (by publisher where they differ by 2+), cook times with the fastest three, and recipes kept more than once on forks. Half Baked Harvest's four collections get no section because its recipes have no ingredient lists in the catalog.
+  - 787 recipe pages gained one line: ingredient count, standout ingredients, the typical count for that course on forks, and "Kept N times" where it applies.
+  - The build also picked up 192 recipes harvested since Nov 30 (1,388 pages, same three sources). They are noindex unless kept.
+- Design: used TASTE.md in the repo (the live taste file in Claude memory was not reachable). The new section reuses the existing question-and-answer list style, with no new boxes, dividers or labels. Went through frontend-design and frontend-ux. seo.css v8.
+- Checks: Playwright screenshots at 390x844 and 1280x900, light and dark, for two collections and two recipe pages. No overflow. The local preview server was declined in this unattended run, so the pre-publish review used the Playwright harness from the frontend-ux skill, and the built-in browser was used on production after publishing.
+- Live checks (curl): sitemap has 116 URLs; /recipes/winter-soups/ and /recipes/bon-appetit/ serve the facts section and no noindex; /recipes/30-minute-desserts/ and a thin recipe page serve `noindex,follow`; the home page has no noindex.
+- Events: a click on a facts link sends `click` with `el = col-facts`, `to = s`. Confirmed in meals_events on prod at 17:37 UTC from check device 9f57c4ea (rows flagged bot, excluded from reports).
+- Experiment: E-004, running, readout Jan 4, 2027. Baseline: 116 indexed pages and 0 impressions a day (Dec 4 report); first-party 14 days: /s/ 7 view devices and 3 click devices, /recipes/ 1 view device.
+- Live URLs: https://forkslist.com/sitemap.xml, https://forkslist.com/recipes/winter-soups/, https://forkslist.com/recipes/dinners/, https://forkslist.com/recipes/bon-appetit/, https://forkslist.com/s/97cc4e2c-ace2-4d74-8861-47dd2dc6c933/
+
+### Left open
+
+- Backlog 1(c): request indexing in Search Console for the top 10 pages. Not done here because it is a submit action in Andrew's Google account and this run's task does not name it. The Dec 11 report run should do it if its task allows, or Andrew can: /recipes/bon-appetit/, /recipes/dinners/, /recipes/winter-soups/, /recipes/christmas-cookies/, /recipes/holiday-appetizers/, /recipes/smitten-kitchen-appetizers/, /recipes/smitten-kitchen-drinks/, /recipes/half-baked-harvest-appetizers/, /what-to-make-for-dinner/, and the sweet potato casserole page (/s/eae45221-085a-4d20-86b0-5031968ad06e/). Also resubmit the sitemap.
+- Data quality seen while building: some drinks are filed as dinners (New York Sour, Mai Tai, Stovetop Americanos), a few titles carry scrape leftovers ("2 Ingredient Strawberry Popsicles Links Inspire"), only 216 of 1,388 recipes have a cook time, and Half Baked Harvest has no ingredient lists. The facts section filters drink names out of dinner lists, but the catalog should be fixed at the source.
+- Keep counts come from 4 accounts and 55 guest swipes, so "kept more than once" is a small signal. It gets more useful as swipes grow. Refresh tools/seo/signals.json before each build.
+
 ## Dec 4, 2026: weekly report
 
 Window: this week = Nov 27 to Dec 4 (rolling 7 days to Dec 5 00:10 UTC, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded). Last week = Nov 20 to Nov 27. Last week's raw counts still include crawlers from before the Nov 23 bot filter, so the second number in brackets is last week after the filter (Nov 23 18:00 to Nov 27).

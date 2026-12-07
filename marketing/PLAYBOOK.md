@@ -143,8 +143,11 @@ matters more than before.
    confirmed from a real Chrome session Nov 27; `click` and `swipe` have real prod rows. Still open:
    signup, round_start, round_vote, share, sunday. Needs a human session or the first real rows.
    First clean 14-day baseline ends Dec 7.
-1. Index recovery (H-7). Make the pages Google can index worth indexing, and stop asking it to index the
-   rest. (a) Add content only forks has to collections and the best /s/ pages: keep rate from real swipes
+1. Index recovery (H-7). (a) and (b) DONE Dec 7 (E-004, readout Jan 4, early checks Dec 14 and 21). Still
+   open: (c) below, plus a written intro per collection that is not the publisher's text, "people who kept
+   this also kept" once swipes allow, and a refresh of tools/seo/signals.json (keep counts, earned pages)
+   before each build. Exclude check device 9f57c4ea-0c71-4123-9f20-bdec290d5644 in reports. Original item:
+   Make the pages Google can index worth indexing, and stop asking it to index the rest. (a) Add content only forks has to collections and the best /s/ pages: keep rate from real swipes
    once there are enough, "people who kept this also kept", cross-publisher comparisons, a written intro
    that is not the publisher's text. (b) Shrink the sitemap to the strongest pages (collections with 12+
    recipes, seasonal pages, guides, and /s/ pages that earned impressions) and mark thin /s/ pages noindex
