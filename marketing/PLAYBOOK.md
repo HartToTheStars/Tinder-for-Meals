@@ -179,7 +179,7 @@ matters more than before.
 12. Ingredient pages for the top 20 ingredients. Same hold.
 13. /partners/ media kit page with live numbers (noindex until the outreach gate).
 14. Directory submissions: free no-account directories have run out (Dec 4). Remaining paths need Andrew.
-15. Prospect list: 40 brands with a named contact path each (20 so far, Dec 4).
+15. Prospect list: 40 brands with a named contact path each (25 so far, Dec 10).
 
 ### Hypotheses from the data
 

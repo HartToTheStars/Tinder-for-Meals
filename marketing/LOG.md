@@ -2,6 +2,21 @@
 
 Newest first. One entry per run.
 
+## Dec 10, 2026: partners and distribution run
+
+- Prospects: added 5 brands to PIPELINE.md (25 total), each with the catalog recipes that use the product and a contact path checked on the brand's own site: Kerrygold (butter in 469 of 1,388 recipes, the most common ingredient; no email path, named VP Marketing and an integrated marketing lead from 2026 releases, weak), Mutti (65 canned tomato, passata or paste recipes; info@muttiusa.com, general inbox), Diaspora Co. (33 turmeric, cardamom or garam masala recipes; wholesale@diasporaco.com, which the site says covers co-branding), Bonne Maman (29 jam recipes, moving into baking; info@ and a requests form, agency RWest) and Soom Foods (20 tahini recipes; JavaScript contact form only, weak, on hold). Skipped FAGE (114 yogurt recipes): its spend goes to sports sponsorships (PGA Tour, Ferrari, Le Mans) and no U.S. press or marketing contact turned up. fage.com is a different company.
+- Placement attribution: still no utm-tagged placements and no utm_source or referrer in any prod event. Last 7 days (prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded): view 38 events from 28 devices, swipe 24 from 2 devices, round_vote 14 from 2, save_prompt 7 from 2, click 5 from 1, signup 3 from 2, share 1, round_start 1. Nothing to double down on yet.
+- Distribution: no submissions. Tried Zearches (zearches.com, "free, no account"), filled the first fields in the built-in browser and stopped before submitting: the form requires a contact email (Andrew's personal data), says "No affiliate, checkout or tracking links" (so the utm-tagged URL breaks its rules), and submitting means accepting its listing terms. Logged for Andrew below. Did not spend more time on general directories (Dec 4 lesson).
+- Outreach: gate not met (about 74 GA4 pageviews in 28 days at the Dec 4 report against 5,000 a month; 4 Sunday subscribers against 300). No Gmail drafts and no follow-ups (no `sent` rows). Wrote marketing/pitches/swipe-together-deck-pitch.md in Andrew's voice: a fourth angle that sells Swipe Together (a branded deck two people swipe together), with a Rao's Valentine's example. It needs real round numbers at the gate (12 rounds all time, 1 in the last 7 days now).
+- Comps: none. No prospect is at `talking`.
+
+### Needs Andrew
+
+- APPROVALS.md: nothing open. Gmail drafts: none (pre-gate).
+- New, optional: submit forks to Zearches yourself if you want it listed. It needs your contact email and acceptance of its listing terms, and it does not allow tracking links, so use the plain URL https://forkslist.com/ (attribution will show as ref zearches.com instead of utm_source). Category: Food, Cooking & Recipes.
+- Still optional: Launching Next by hand (https://forkslist.com/?utm_source=launchingnext&utm_medium=directory&utm_campaign=dir_launch_nov26), AlternativeTo and SaaSHub accounts, notes to food bloggers with "best recipe apps" lists.
+- Optional: if you know anyone at Kerrygold (Ornua), Cabot, Lodge, Duke's or Better Than Bouillon, say so. None has a usable partnerships contact.
+
 ## Dec 7, 2026: build run, index recovery (E-004)
 
 Item: backlog 1 (index recovery, H-7), parts (a) and (b). No experiment was due for a ship, revert or iterate decision (E-003 reads out Dec 28, E-001 is still planned). No signed deal in PIPELINE.md.
