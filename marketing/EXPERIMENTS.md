@@ -24,6 +24,7 @@ Newest first. Template:
 - Baseline (14 days to Dec 7, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded): /s/ 8 views from 7 devices (4 devices from google.com, all before Nov 25), 4 clicks from 3 devices. /recipes/ 1 view device, 0 clicks. Guides 0. App (/): 40 views from 26 devices, 31 swipes from 2 devices, 3 signup events, 1 round_start, 14 round_vote, 1 share. Search Console (Dec 4 report, data through Dec 2): 116 indexed, 1,150 not indexed (500 crawled and not indexed, 272 discovered and not indexed), 0 impressions a day since Nov 29, 0 clicks in the last 7 days of data.
 - Minimum effect worth acting on: indexed collections rise (any of the three guardrail pages back to "indexed") and impressions reach 100 a day or more within 28 days. If impressions are still 0 on Jan 4, the fix is not page selection: move effort to the second traffic source (backlog 2) and the monthly data post (backlog 8).
 - Started / readout date: started Dec 7, 2026; readout Jan 4, 2027. Early check in the Dec 14 and Dec 21 weekly reports (URL Inspection on the three guardrail pages and the sitemap's read date).
+- Dec 11 early check: no result yet. Sitemap read Dec 10 (116 URLs, success). /recipes/bon-appetit/ still "Crawled - currently not indexed", last crawl Nov 19; /recipes/winter-soups/ "URL is unknown to Google". Indexed 115, impressions 0 (1 on Dec 4). Google has not crawled any changed page, so the change has not been tested yet. Requesting indexing (backlog 2(c)) waits on Andrew.
 - Result:
 - Decision:
 - Lesson:
@@ -37,6 +38,7 @@ Newest first. Template:
 - Minimum effect worth acting on: any seasonal page reaching position 20 or better within 14 days, or Christmas week clicks at 13 or more. If none of the four pages has impressions by Dec 14, stop seasonal work and move to the striking-distance item (backlog 2).
 - Started / readout date: started Nov 30, 2026; readout Dec 28, 2026 (Christmas week data lands about 2 days later), early check in the Dec 14 weekly report.
 - Dec 4 note: Google dropped forks' ranking pages from its index on Nov 25 ("Crawled - currently not indexed"), so the four seasonal pages may never be indexed. The Dec 14 check also looks at URL Inspection for each page.
+- Dec 11 early check: none of the four pages has a Search Console impression; /recipes/winter-soups/ is "URL is unknown to Google". The stop rule (no impressions by Dec 14) is almost certain to trigger; the Dec 18 report confirms it.
 - Result:
 - Decision:
 - Lesson:

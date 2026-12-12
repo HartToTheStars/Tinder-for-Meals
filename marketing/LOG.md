@@ -2,6 +2,78 @@
 
 Newest first. One entry per run.
 
+## Dec 11, 2026: weekly report
+
+Window: this week = Dec 4 to Dec 11 (rolling 7 days to Dec 11, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded). Last week = Nov 27 to Dec 4. No signed deal in PIPELINE.md, so the program continues.
+
+### Headline
+
+Google has not crawled forks since Nov 19. The Dec 7 index recovery changes (E-004) are live, and Google read the new 116-URL sitemap on Dec 10, but URL Inspection still shows /recipes/bon-appetit/ as "Crawled - currently not indexed" with the last crawl on Nov 19, and /recipes/winter-soups/ (published Nov 30) as "URL is unknown to Google". Impressions were 0 on every day from Dec 3 to Dec 9 except 1 on Dec 4. Until Google recrawls, nothing built on the pages can show up in search. Requesting indexing for the top pages (backlog 1(c)) is the one lever left, and it needs Andrew.
+
+The only real engagement this week was one Swipe Together session on Dec 5: an existing account started a round, shared it, a second device joined and voted, both signed in as existing users, and the second device swiped 21 cards. That session is most of this week's numbers.
+
+### Funnel, prod, distinct devices
+
+| Page type | Views | From google.com | Engaged | To app | Signups | Rounds | Votes | Shares | Sunday | Outbound | WoW views |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| /s/ recipe | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 to 0 |
+| /recipes/ collection | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 to 0 |
+| Guide pages | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 to 0 |
+| / app | 20 | 0 | 2 | 0 | 2 | 1 | 2 | 1 | 0 | 1 | 12 to 20 (+67%) |
+
+- Events this week: view 30 from 20 devices, swipe 24 from 2, round_vote 14 from 2, save_prompt 7 from 2, click 5 from 1, signup 3 from 2 (all `status = existing`, so sign-ins, not new accounts), round_start 1, share 1 (`what = round`). Last week: view 16 from 12, swipe 2 from 1, click 2 from 1.
+- Engaged devices: 2 this week (84471ef7 and 0210736c, the Dec 5 round), 1 last week. "To app" is 0 because both were already in the app.
+- Returning devices (2+ days): 2 this week, 1 last week. Both returning devices this week are tied to existing accounts.
+- Referrers: none in either week. utm sources: none in either week.
+- Most of the other 18 home-page view devices are single views with no referrer, which E-002 taught us to read as possible bots. GA4 agrees: 11 of 28 users were in Council Bluffs (a data center).
+- Measurement (backlog 0(b)): round_start, round_vote, share and signup now have real prod rows. Only `sunday` has never fired.
+
+### Database (meals only)
+
+| Metric | This week | Last week | Total |
+| --- | --- | --- | --- |
+| New users (auth.users with meals activity) | 0 | 0 | 4 |
+| meals_user_swipes | 44 | 2 | 268 |
+| meals_together rounds | 1 | 0 | 12 |
+| Sunday pick on | | | 4 (unchanged) |
+
+### GA4 (property forks, last 7 days, Dec 4 to 10)
+
+28 active users (up 180%), 41 views (up 95%), 35 sessions, all direct. Cities: Glenview 13, Council Bluffs 11, Seattle 2, Ashburn 1, Los Angeles 1. Views: home 39, Chicken Leek and Rice Soup 1, winter soups 1. Organic search 0 for the second week. Pace: about 160 pageviews a month.
+
+### Search Console (https://forkslist.com/)
+
+- 28 days (data through Dec 9): 13 clicks, 1,330 impressions, 1.0% CTR, position 13.7. Every click and almost every impression is from before Nov 25.
+- Last 7 days of data (Dec 3 to 9): 0 clicks, 1 impression (Dec 4, position 10).
+- Page indexing: 115 indexed (116 on Dec 4), 1,152 not indexed (501 crawled and not indexed, 272 discovered and not indexed, 353 redirects, 25 alternate canonical, 1 soft 404). The report itself does not yet reflect the Dec 7 noindex changes.
+- Sitemap: /sitemap.xml last read Dec 10, success, 116 discovered pages (the cut sitemap was picked up).
+- URL Inspection: /recipes/bon-appetit/ "Crawled - currently not indexed", last crawl Nov 19, no referring sitemap shown yet. /recipes/winter-soups/ "URL is unknown to Google", never crawled.
+- Striking-distance queries (position 8 to 30, 28 days): unchanged and all from before Nov 25. "bonappetit recipes" 269 impressions at 8.7 (/recipes/bon-appetit/; Search Console flags it as down 100%), "bon appetit chocolate" 24, "dairy free appetizers" 16, "smitten kitchen appetizers" 14 at 9.1 (/recipes/smitten-kitchen-appetizers/), "sweet and spicy squash with scallion oil" 10, "smitten kitchen sidecar" 9 at 9.3 (/recipes/smitten-kitchen-drinks/), "smitten kitchen broccoli slaw" 9 and "smitten kitchen pasta e ceci" 8 (their /s/ pages). The pages to improve are the same as on Dec 4, and none can earn clicks until it is indexed again.
+
+### Experiments
+
+No readout date has passed: E-003 reads out Dec 28, E-004 Jan 4, E-001 is still planned. No extensions needed.
+
+- E-004 (index recovery), early check: no result yet, because Google has not crawled any changed page. The sitemap was read Dec 10, three days after the change, so the next sign to watch is a crawl date after Dec 7 on the guardrail pages. Indexed pages 116 to 115, impressions 0.
+- E-003 (seasonal collections), early check: none of the four pages has an impression, and /recipes/winter-soups/ is unknown to Google. Its stop rule ("no impressions by Dec 14, stop seasonal work") is almost certain to trigger. The next report confirms it. Valentine's and Super Bowl pages stay unbuilt.
+- E-001: still planned. /s/ pages had 0 human views.
+
+### Lessons
+
+- Google stopped crawling, not only indexing. No page has been crawled since Nov 19, so on-page changes cannot be judged until Google comes back. Requesting indexing and earning outside links are the ways to bring it back sooner.
+- The app's best session this week came from Swipe Together: one round turned one person into two engaged devices and 21+ swipes in 6 minutes. Rounds are the strongest engagement forks has, and they do not depend on Google.
+- Signup events from existing accounts look like new signups unless `status` is checked. Count new users from auth.users, not from the `signup` event.
+
+### Outreach gate
+
+Not met. GA4: 41 views in the last 7 days (about 160 a month at this pace) against 5,000 a month. Sunday subscribers: 4 against 300.
+
+### Needs Andrew
+
+- New: request indexing in Search Console for the top pages (backlog 1(c)). Google has not crawled forks since Nov 19, and this is the fastest way to get the Dec 7 changes seen. In Search Console, paste each URL into the top bar and click "Request indexing": https://forkslist.com/recipes/bon-appetit/, /recipes/dinners/, /recipes/winter-soups/, /recipes/christmas-cookies/, /recipes/holiday-appetizers/, /recipes/smitten-kitchen-appetizers/, /recipes/smitten-kitchen-drinks/, /recipes/half-baked-harvest-appetizers/, /what-to-make-for-dinner/, /s/eae45221-085a-4d20-86b0-5031968ad06e/. Or say the report runs may do it themselves.
+- APPROVALS.md: nothing open. Gmail drafts: none (pre-gate). Deal decisions: none.
+- Still optional: link Search Console to GA4 (GA4 home page, 1-minute setup); submit forks to Zearches with the plain URL; Launching Next, AlternativeTo and SaaSHub listings; any contact at Kerrygold, Cabot, Lodge, Duke's or Better Than Bouillon.
+
 ## Dec 10, 2026: partners and distribution run
 
 - Prospects: added 5 brands to PIPELINE.md (25 total), each with the catalog recipes that use the product and a contact path checked on the brand's own site: Kerrygold (butter in 469 of 1,388 recipes, the most common ingredient; no email path, named VP Marketing and an integrated marketing lead from 2026 releases, weak), Mutti (65 canned tomato, passata or paste recipes; info@muttiusa.com, general inbox), Diaspora Co. (33 turmeric, cardamom or garam masala recipes; wholesale@diasporaco.com, which the site says covers co-branding), Bonne Maman (29 jam recipes, moving into baking; info@ and a requests form, agency RWest) and Soom Foods (20 tahini recipes; JavaScript contact form only, weak, on hold). Skipped FAGE (114 yogurt recipes): its spend goes to sports sponsorships (PGA Tour, Ferrari, Le Mans) and no U.S. press or marketing contact turned up. fage.com is a different company.
