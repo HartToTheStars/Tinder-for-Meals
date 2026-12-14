@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const ORIGIN = "https://forkslist.com";
 const SUPABASE_URL = "https://dmwsylofgfocmbqvmgfe.supabase.co";
 const ANON = fs.readFileSync(path.join(ROOT, "tools", "og", "render.js"), "utf8").match(/const ANON = "([^"]+)"/)[1];
-const CSS = "/seo.css?v=8";
+const CSS = "/seo.css?v=9";
 const SIGNALS = JSON.parse(fs.readFileSync(path.join(__dirname, "signals.json"), "utf8"));
 const MIN_INDEX = 12; // collections smaller than this stay reachable but are noindex and out of the sitemap
 const ICONS = Function(`return ${fs.readFileSync(path.join(ROOT, "icons.js"), "utf8").match(/export const ICONS = (\{[\s\S]*?\n\});/)[1]}`)();
@@ -152,6 +152,12 @@ ${body}
 const crumbs = (items) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${items.map(([name, href], i) =>
   i === items.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${href}">${esc(name)}</a></li>`).join("")}</ol></nav>`;
 const crumbLd = (items) => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + href })) });
+// "Swipe these with someone": starts a Swipe with someone round from this page's own recipes (E-005).
+// The link carries the ids; on click they go to localStorage (forks:tgDeck) and the app reads them.
+// data-keep="1" keeps the first id first (the recipe being viewed); the rest are shuffled.
+const tgLabel = (h1) => (/^(Bon|Smitten|Half|New|Christmas)\b/.test(h1) ? h1 : h1.charAt(0).toLowerCase() + h1.slice(1));
+const tgLine = (from, label, ids, text, keep) => `<p class="tg-line">Deciding with someone? <a class="tg-page" data-track="tg-page" href="/?start=together&amp;from=${encodeURIComponent(from)}" data-from="${esc(from)}" data-label="${esc(label)}" data-ids="${ids.slice(0, 60).join(",")}"${keep ? ' data-keep="1"' : ""}>${esc(text)}</a>.</p>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.tg-page");if(!a||a._tg)return;a._tg=1;var d=a.getAttribute("data-ids").split(","),k=a.getAttribute("data-keep")?1:0;for(var i=d.length-1;i>k;i--){var j=k+Math.floor(Math.random()*(i-k+1)),t=d[i];d[i]=d[j];d[j]=t;}try{localStorage.setItem("forks:tgDeck",JSON.stringify({from:a.getAttribute("data-from"),label:a.getAttribute("data-label"),ids:d,at:Date.now()}));}catch(x){}});</script>`;
 const card = (r) => `<li><a class="card" href="/s/${r.id}/">
   <img src="${esc(r.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="400" height="300">
   <span class="card-t">${esc(r.title)}</span><span class="card-s">${esc(r.source)}${r.total_minutes ? `, ${r.total_minutes} min` : ""}</span>
@@ -384,6 +390,7 @@ async function load() {
       <a class="btn" href="${esc(r.url)}" rel="noopener">Get the recipe on ${esc(r.source)}</a>
       <a class="btn btn-ghost" id="swipeMore" href="/?r=${r.id}">Swipe more like this</a>
     </div>
+    ${tgLine(`s-${r.id}`, `${cat.noun}, starting with ${r.title}`, [r.id, ...ranked.slice(0, 23).map((x) => x.id)], "Swipe this and 11 more together", true)}
     ${facts ? `<p class="r-own">${esc(facts)}</p>` : ""}
     ${r.tags.some((t) => DIET.has(t)) ? `<p class="r-note">Diet tags come from the recipe's ingredient list. Check the original before cooking for allergies.</p>` : ""}
   </div>
@@ -442,6 +449,7 @@ ${related.length ? `<section aria-labelledby="relT"><h2 id="relT">More ${esc(cat
 <section class="col-head gen-head">
   <h1>${esc(c.h1)}<span class="dot">.</span></h1>
   <p>${esc(c.intro)}</p>
+  ${tgLine(c.slug, tgLabel(c.h1), c.items.map((x) => x.id), "Swipe these together")}
 </section>
 <section class="sw" id="sw" aria-labelledby="swT" hidden data-sb="${SUPABASE_URL}" data-key="${ANON}" data-more="${esc(c.app)}" data-noun="${esc(s.noun)}">
   <div class="sw-head"><h2 id="swT">Swipe the ${esc(s.noun)}<span class="dot">.</span></h2><button class="sw-pill" type="button" hidden></button></div>
@@ -482,7 +490,7 @@ ${colFacts(c)}
     <img class="cd-r" src="${esc(c.items[2].image)}" alt="" referrerpolicy="no-referrer" width="300" height="380">
     <span class="cd-top"><img src="${esc(c.items[0].image)}" alt="" referrerpolicy="no-referrer" width="320" height="400"><span class="cd-stamp">KEEP</span><span class="cd-t">${esc(c.items[0].title)}</span></span>
   </a>
-  <div class="cd-go"><a class="btn" href="${c.app}">Swipe these ${c.items.length}</a><p>Faster than scrolling. Or browse the list below.</p></div>
+  <div class="cd-go"><a class="btn" href="${c.app}">Swipe these ${c.items.length}</a>${tgLine(c.slug, tgLabel(c.h1), c.items.map((x) => x.id), "Swipe these together")}</div>
 </section>
 <ul class="grid">${shown.map(card).join("")}</ul>
 ${colIndexed(c) ? colFacts(c) : ""}

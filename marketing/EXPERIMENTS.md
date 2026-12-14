@@ -16,6 +16,18 @@ Newest first. Template:
 - Lesson:
 ```
 
+## E-005: "Swipe these together" on recipe and collection pages
+- Status: planned (Dec 14, 2026)
+- Hypothesis: If every recipe, collection and seasonal page offers "Deciding with someone? Swipe these together", and the round it starts uses that page's own recipes (the soups on the soups page, this recipe plus 11 like it on a recipe page), then rounds start from visitors who never opened the app, because a round answers the question that brought them ("what do we make tonight") and brings a second person by link (H-8, H-9).
+- Primary metric / guardrail: `round_start` devices per 14 days on prod, split by the new `src` prop (`page` = started from a page's recipes, `app` = the app's own button; rows before Dec 14 have no `src` and count as app). Secondary: `click` with `el = tg-page` (devices that tapped the link), rounds with 2+ people in meals_together, and `share` with `what = round`. Guardrail: clicks on "Swipe these N" (`to = app`) and outbound recipe clicks (`to = out`) on /recipes/ and /s/ pages must not fall below the baseline, and app-started rounds (the control) must not drop.
+- Pages and method: before/after against a named control. Changed: all 80 /recipes/ pages (the line sits under "Swipe these N" on collections and under the intro on the four seasonal pages) and all 1,567 /s/ pages (under the two recipe buttons). Control: rounds started from the app's own "Swipe with someone" button, which this change does not touch. Not an A/B test: /recipes/ and /s/ had 53 view devices in 14 days, all single views with no referrer (far under 400 a week). New RPC `meals_together_create_deck` (supabase/sql/2026-12-14_together_from_page.sql); the page hands its recipe ids to the app through localStorage `forks:tgDeck`.
+- Baseline (14 days to Dec 14, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded): round_start 1 event from 1 device (app), round_vote 14 from 2 devices, share 1, rounds in meals_together 1 (1 with 2+ people). /s/ 51 view devices and /recipes/ 2 view devices, all with no referrer and one view each (read as possible bots), 0 clicks from either. App (/): 47 views from 35 devices, 24 swipes from 2 devices. `tg-page` clicks: 0 (new).
+- Minimum effect worth acting on: any round with 2+ people started from a page (`src = page`) within 28 days. At this traffic, one real round from a page is the signal; zero means the pages have no human visitors yet, not that the idea failed.
+- Started / readout date: readout Dec 28, 2026 (14 days), final Jan 11, 2027 (28 days) if Dec 28 has no page-started round.
+- Result:
+- Decision:
+- Lesson:
+
 ## E-004: Index recovery: fewer, stronger pages with facts only forks has
 - Status: running (started Dec 7, 2026, prod version 01M98R6Y9ACSYXYWSX7VGZ5269)
 - Hypothesis: If the sitemap is cut to the strongest pages, thin pages are marked noindex, and the pages left carry facts only forks can compute (publisher mix, most-used ingredients, ingredient-list length by publisher, cook times, recipes kept more than once in swipes), then Google indexes more of forks and impressions return, because the Nov 25 drop was a quality call on 1,276 pages that mostly restate a publisher's recipe (H-7).

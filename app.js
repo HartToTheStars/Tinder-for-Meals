@@ -1973,7 +1973,15 @@ function onKeptWant() { $("#keptTags")._sig = null; saveSet("forks:keptWant", st
 // One person starts a round of 12 dinners and sends the link. Everyone swipes the same 12 (no account
 // needed), then sees the dinners they all kept. Keeps from a round also land in your own keeps.
 const TG_NAME = "forks:tgName", TG_ACTIVE = "forks:tgActive";
-const tg = { code: null, pid: null, data: null, poll: null, busy: false };
+const tg = { code: null, pid: null, data: null, poll: null, busy: false, deck: null };
+// A recipe or collection page can hand over its own recipes for the round ("Swipe these with someone").
+// The page stores {from, label, ids, at} under forks:tgDeck and links to /?start=together&from=<from>.
+const TG_DECK = "forks:tgDeck";
+function tgPageDeck(from) {
+  const d = ls.get(TG_DECK, null);
+  if (!d || d.from !== from || !Array.isArray(d.ids) || !d.ids.length || Date.now() - (d.at || 0) > 30 * 60000) return null;
+  return { from: String(d.from).slice(0, 80), label: String(d.label || "").slice(0, 60), ids: d.ids.filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 60) };
+}
 const tgPid = (code) => {
   let id = ls.get(`forks:tg:${code}`, null);
   if (!id) { id = crypto.randomUUID(); ls.set(`forks:tg:${code}`, id); }
@@ -1994,7 +2002,7 @@ $("#withIc").innerHTML = icon("users");
 $("#withBtn").addEventListener("click", () => {
   const active = ls.get(TG_ACTIVE, null);
   if (active) return openTogether(active, { resume: true });
-  tg.code = null; tg.data = null;
+  tg.code = null; tg.data = null; tg.deck = null;
   tgIntro();
   openSheet("#together");
 });
@@ -2009,7 +2017,7 @@ function tgIntro() {
   tgBody(`
     <div class="tg-icon">${icon("users")}</div>
     <h3 id="tgTitle">${guest ? `${esc(tg.data.host_name)} wants to pick a recipe with you` : "Swipe with someone"}</h3>
-    <p class="tg-lead">You all swipe the same 12 recipes. We'll show you the ones you all want.</p>
+    <p class="tg-lead">${!guest && tg.deck?.label ? `You all swipe the same 12 ${esc(tg.deck.label)}.` : "You all swipe the same 12 recipes."} We'll show you the ones you all want.</p>
     <form class="tg-form" id="tgForm" novalidate>
       ${known ? "" : `<input class="tg-name" id="tgName" type="text" autocomplete="given-name" maxlength="24" placeholder="Your first name" value="${esc(name)}" ${name ? "" : "autofocus"} aria-label="Your first name" />`}
       <button class="btn tg-go" type="submit">${guest ? "Start swiping" : "Start a round"}</button>
@@ -2028,9 +2036,13 @@ function tgIntro() {
 // Start a new round as `name` and show its invite screen. Returns false if it couldn't be created.
 async function tgCreate(name) {
   const pid = crypto.randomUUID();
-  const { data: code, error } = await db.rpc("meals_together_create", { p_participant: pid, p_name: name });
+  const deck = tg.deck;
+  const { data: code, error } = deck
+    ? await db.rpc("meals_together_create_deck", { p_participant: pid, p_name: name, p_recipes: deck.ids })
+    : await db.rpc("meals_together_create", { p_participant: pid, p_name: name });
   if (error || !code) { toast("Couldn't start a round. Try again?"); return false; }
-  track("round_start");
+  track("round_start", deck ? { src: "page", from: deck.from } : { src: "app" });
+  if (deck) { tg.deck = null; ls.del(TG_DECK); }
   ls.set(`forks:tg:${code}`, pid);
   ls.set(TG_ACTIVE, code);
   await openTogether(code, { fresh: true });
@@ -2558,6 +2570,7 @@ function tgReveal() {
   const isId = (v) => /^[0-9a-f-]{36}$/i.test(v || "");
   const unsub = params.get("unsub"), followId = params.get("follow"), view = params.get("view");
   const withCode = params.get("with"), startTogether = params.get("start") === "together";
+  const pageDeck = startTogether && params.get("from") ? tgPageDeck(params.get("from")) : null;
   const deep = params.has("cat") || params.has("want");
   if (isId(followId)) ls.set("forks:pendingFollow", followId);
   if (view === "followers") ls.set("forks:pendingView", "followers");
@@ -2572,6 +2585,7 @@ function tgReveal() {
   const { data } = await db.auth.getSession();
   await setUser(data.session?.user ?? null, { merge });
   if (withCode && /^[0-9a-f]{8}$/i.test(withCode)) openTogether(withCode.toLowerCase());
+  else if (pageDeck) { tg.code = null; tg.data = null; tg.deck = pageDeck; tgIntro(); openSheet("#together"); }
   else if (startTogether) $("#withBtn").click();
   else tgResumeInBackground();
   if (isId(unsub)) {
