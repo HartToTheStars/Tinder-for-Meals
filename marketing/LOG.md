@@ -2,6 +2,29 @@
 
 Newest first. One entry per run.
 
+## Dec 17, 2026: partners and distribution run
+
+- Prospects: added 6 brands to PIPELINE.md (31 total), each with the catalog recipes that use the product and a contact path: California Walnuts (60 walnut recipes; works with more than 20 food and wellness creators this holiday season; media contact Christine Lott, verified on its Apr 2026 release), Vital Farms (576 egg recipes; media contact Reid Schwartz, verified on the Oct 2026 release), Vermont Creamery (67 goat cheese, creme fraiche or mascarpone recipes; media@vermontcreamery.com, verified), San-J (70 soy sauce or tamari recipes; press email on its media page, hidden from scrapers, confirm before use), Maille (77 Dijon recipes; form only, weak) and Red Boat (25 fish sauce recipes; form with a marketing and press option). Recipe counts use the current clean catalog of 1,567, so they are not directly comparable with older rows. Skipped Nordic Ware (3 bundt recipes, customer service inbox only), Sfoglini (no press or marketing contact) and Diamond of California (site blocks reads, no current contact).
+- Placement attribution: still no utm-tagged placements, and no utm_source or referrer in any prod event this week. Last 7 days (prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded): 62 views from 62 devices and no other event of any kind (no clicks, swipes, votes or round starts). 51 of the 62 were /s/ pages on Dec 12 and Dec 14, one view per device with no referrer, which E-002 taught us to read as likely crawlers. Nothing to double down on yet.
+- E-005 early look (not a readout): no `round_start` and no `tg-page` click since it shipped Dec 14. With no visible human traffic on those pages, this says nothing about the idea yet.
+- Distribution: no submissions. Found two more free, no-account directories, ChipJourney and MeWebLink. Both require a private contact email and agreement to their terms, so both are logged for Andrew below. W3DIR is under construction. BizIndexer could not be checked.
+  - Correction to the Dec 4 lesson: free, no-account directories still exist, but the three found since then (Zearches, ChipJourney, MeWebLink) all ask for an email and acceptance of terms, so this run cannot submit to them. One short sitting by Andrew could cover all three.
+- Outreach: gate not met (about 160 GA4 pageviews a month at the Dec 11 report's pace against 5,000; 4 Sunday subscribers against 300). GA4 was not re-checked this run. No Gmail drafts and no follow-ups (no `sent` rows). Wrote marketing/pitches/keep-data-pitch.md in Andrew's voice: a fifth angle that offers the brand a list of which recipes with its ingredient people keep, with a California Walnuts example. It has a minimum data rule (200 swipes from 50 people per ingredient). Today there are 3 swipes on walnut recipes, so it is far from usable.
+- Comps: none. No prospect is at `talking`.
+- Housekeeping: marketing/PLAYBOOK.md had an uncommitted edit when this run started (backlog item 1 marked 1(a) done for E-005, so probably from the Dec 14 build run). I left it as it was and did not commit it. Because of that, backlog item 15 still says 25 prospects; the count is now 31.
+
+### Needs Andrew
+
+- APPROVALS.md: nothing open. Gmail drafts: none (pre-gate). Deal decisions: none.
+- New, optional: submit forks to three free directories in one sitting. Each needs your contact email (kept private) and agreement to its terms. Use the plain URL https://forkslist.com/, because Zearches bans tracking links and MeWebLink may strip them. Visits should then show up by referring site (`ref`).
+  - ChipJourney: https://chipjourney.com/directory/submit/
+  - MeWebLink: https://meweblink.com/submit/
+  - Zearches: https://zearches.com/ (from Dec 10)
+  - Short description for all three (50 to 250 characters): "Swipe through dinner ideas from Smitten Kitchen, Bon Appetit and Half Baked Harvest. Keep the ones you want to cook, or swipe with someone and see the dinners you both picked."
+- New: commit or discard the leftover edit in marketing/PLAYBOOK.md (the next build run can also do it).
+- Still open from Dec 11: request indexing in Search Console for the top pages (list in the Dec 11 entry).
+- Still optional: Launching Next, AlternativeTo and SaaSHub listings; any contact at Kerrygold, Cabot, Lodge, Duke's, Better Than Bouillon or Maille (Unilever).
+
 ## Dec 11, 2026: weekly report
 
 Window: this week = Dec 4 to Dec 11 (rolling 7 days to Dec 11, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded). Last week = Nov 27 to Dec 4. No signed deal in PIPELINE.md, so the program continues.
