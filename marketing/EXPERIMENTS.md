@@ -17,13 +17,13 @@ Newest first. Template:
 ```
 
 ## E-005: "Swipe these together" on recipe and collection pages
-- Status: planned (Dec 14, 2026)
+- Status: planned, NOT LIVE (committed Dec 14, 2026 in 6fd76449, never published; production checked Dec 18 still serves app.js v108)
 - Hypothesis: If every recipe, collection and seasonal page offers "Deciding with someone? Swipe these together", and the round it starts uses that page's own recipes (the soups on the soups page, this recipe plus 11 like it on a recipe page), then rounds start from visitors who never opened the app, because a round answers the question that brought them ("what do we make tonight") and brings a second person by link (H-8, H-9).
 - Primary metric / guardrail: `round_start` devices per 14 days on prod, split by the new `src` prop (`page` = started from a page's recipes, `app` = the app's own button; rows before Dec 14 have no `src` and count as app). Secondary: `click` with `el = tg-page` (devices that tapped the link), rounds with 2+ people in meals_together, and `share` with `what = round`. Guardrail: clicks on "Swipe these N" (`to = app`) and outbound recipe clicks (`to = out`) on /recipes/ and /s/ pages must not fall below the baseline, and app-started rounds (the control) must not drop.
 - Pages and method: before/after against a named control. Changed: all 80 /recipes/ pages (the line sits under "Swipe these N" on collections and under the intro on the four seasonal pages) and all 1,567 /s/ pages (under the two recipe buttons). Control: rounds started from the app's own "Swipe with someone" button, which this change does not touch. Not an A/B test: /recipes/ and /s/ had 53 view devices in 14 days, all single views with no referrer (far under 400 a week). New RPC `meals_together_create_deck` (supabase/sql/2026-12-14_together_from_page.sql); the page hands its recipe ids to the app through localStorage `forks:tgDeck`.
 - Baseline (14 days to Dec 14, prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded): round_start 1 event from 1 device (app), round_vote 14 from 2 devices, share 1, rounds in meals_together 1 (1 with 2+ people). /s/ 51 view devices and /recipes/ 2 view devices, all with no referrer and one view each (read as possible bots), 0 clicks from either. App (/): 47 views from 35 devices, 24 swipes from 2 devices. `tg-page` clicks: 0 (new).
 - Minimum effect worth acting on: any round with 2+ people started from a page (`src = page`) within 28 days. At this traffic, one real round from a page is the signal; zero means the pages have no human visitors yet, not that the idea failed.
-- Started / readout date: readout Dec 28, 2026 (14 days), final Jan 11, 2027 (28 days) if Dec 28 has no page-started round.
+- Started / readout date: not started. Readout 14 days after it is published to production, final 28 days after if the first readout has no page-started round. The original dates (Dec 28 and Jan 11) assumed a Dec 14 launch and are void.
 - Result:
 - Decision:
 - Lesson:
@@ -37,6 +37,7 @@ Newest first. Template:
 - Minimum effect worth acting on: indexed collections rise (any of the three guardrail pages back to "indexed") and impressions reach 100 a day or more within 28 days. If impressions are still 0 on Jan 4, the fix is not page selection: move effort to the second traffic source (backlog 2) and the monthly data post (backlog 8).
 - Started / readout date: started Dec 7, 2026; readout Jan 4, 2027. Early check in the Dec 14 and Dec 21 weekly reports (URL Inspection on the three guardrail pages and the sitemap's read date).
 - Dec 11 early check: no result yet. Sitemap read Dec 10 (116 URLs, success). /recipes/bon-appetit/ still "Crawled - currently not indexed", last crawl Nov 19; /recipes/winter-soups/ "URL is unknown to Google". Indexed 115, impressions 0 (1 on Dec 4). Google has not crawled any changed page, so the change has not been tested yet. Requesting indexing (backlog 2(c)) waits on Andrew.
+- Dec 18 early check: no result yet. Indexed 113, impressions 0 every day from Dec 7 to Dec 16. /recipes/bon-appetit/ and /recipes/dinners/ last crawled Nov 19, /recipes/winter-soups/ unknown to Google. Implementation error found: 7 of the 8 /s/ pages that earned clicks in the 28-day report are noindex, because the `earned` list in tools/seo/signals.json has only 7 recipe pages. The rule above was not applied as written. When the list is fixed, record the date here, since the treatment changes partway through the test.
 - Result:
 - Decision:
 - Lesson:
@@ -51,6 +52,7 @@ Newest first. Template:
 - Started / readout date: started Nov 30, 2026; readout Dec 28, 2026 (Christmas week data lands about 2 days later), early check in the Dec 14 weekly report.
 - Dec 4 note: Google dropped forks' ranking pages from its index on Nov 25 ("Crawled - currently not indexed"), so the four seasonal pages may never be indexed. The Dec 14 check also looks at URL Inspection for each page.
 - Dec 11 early check: none of the four pages has a Search Console impression; /recipes/winter-soups/ is "URL is unknown to Google". The stop rule (no impressions by Dec 14) is almost certain to trigger; the Dec 18 report confirms it.
+- Dec 18 early check: stop rule met. No impressions on any of the four pages by Dec 14, and all four are "URL is unknown to Google". No more seasonal pages. Formal readout stays Dec 28 for Christmas week clicks.
 - Result:
 - Decision:
 - Lesson:

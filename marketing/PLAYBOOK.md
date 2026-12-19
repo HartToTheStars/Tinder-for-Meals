@@ -132,33 +132,37 @@ The site already has recipe pages, collections, /what-to-make-for-dinner/, /comp
 ## Backlog (top is next)
 
 Each build item ships as an experiment (see Test and learn). Reorder by what past readouts taught.
-Reordered Dec 11 after the fourth report: Google has not crawled forks since Nov 19. The Dec 7 index recovery
-changes are live and the 116-URL sitemap was read Dec 10, but no changed page has been crawled, so more on-page
-work cannot be judged until Google returns. The only real engagement this week came from one Swipe Together round
-(two devices, 21+ swipes), which does not depend on Google. So the second traffic source moves to the top, index
-recovery waits on a recrawl (and on Andrew requesting indexing), and the data post moves up because outside links
-are the other way to bring Googlebot back.
-(Dec 4 order: Google dropped forks from its index on Nov 25, so index recovery came first.)
+Reordered Dec 18 after the fifth report: E-005 was committed Dec 14 but never published, and E-004 put noindex on
+7 of the 8 recipe pages that earned search clicks. Both are finished or nearly finished work that is not reaching
+anyone, so they come before anything new. Google still visits the home page, so links from it come next.
+(Dec 11 order: second traffic source first. Dec 4 order: index recovery first.)
 
 0. Measurement. (a) DONE Nov 23 (track.js v2, E-002, read out Dec 4: ship). Exclude `props ? 'bot'` rows
    and check devices 68f5a922-ad2a-4142-923d-47928709cb58 and 9f57c4ea-0c71-4123-9f20-bdec290d5644 in reports. (b) Nearly done:
    view, click, swipe, signup, round_start, round_vote and share all have real prod rows (Dec 5). Still open: `sunday`.
    `signup` fires for sign-ins too (`status = existing`), so count new users from auth.users.
-1. A second traffic source that does not depend on Google (H-8, H-9): Swipe Together share links from recipe and
-   collection pages, a share card for decks and rounds, and a clear "decide with someone" start on the home page.
-   Before/after on round_start, share and second-device joins, against the 14 days to Dec 11 (1 round, 1 share).
-2. Index recovery (H-7). (a) and (b) DONE Dec 7 (E-004, readout Jan 4). (c) Request indexing for the top 10 pages
-   and resubmit the sitemap: waits on Andrew (Needs Andrew, Dec 11) or on a run whose task allows it. Hold further
-   on-page index work until URL Inspection shows a crawl after Dec 7 on /recipes/bon-appetit/, /recipes/dinners/ or
-   /recipes/winter-soups/. Then: a written intro per collection that is not the publisher's text, "people who kept
-   this also kept" once swipes allow, and a refresh of tools/seo/signals.json before each build.
+1. Publish and repair, in one build. (a) Publish E-005 ("Swipe these together", commit 6fd76449) to production and
+   confirm app.js v109 and the link on /recipes/winter-soups/ are live, then set the E-005 start and readout dates.
+   (b) Fix the `earned` list in tools/seo/signals.json from the Search Console pages report: at minimum all 8 /s/
+   pages with clicks, and every /s/ page with 5+ impressions before Nov 25 (H-11). Rebuild, then check each clicked
+   page live for no noindex and for a sitemap entry. Log the date in E-004.
+2. Index recovery (H-7). (a) and (b) DONE Dec 7 (E-004, readout Jan 4), except the fix in item 1(b). (c) Link the
+   strongest collections from the home page (H-12). (d) Request indexing for the top pages: waits on Andrew (Needs
+   Andrew, Dec 11) or on a run whose task allows it. Hold further on-page index work until URL Inspection shows a
+   crawl after Dec 7 on /recipes/bon-appetit/, /recipes/dinners/ or /recipes/winter-soups/. Then: a written intro
+   per collection that is not the publisher's text, "people who kept this also kept" once swipes allow, and a
+   refresh of tools/seo/signals.json before each build.
+   Second traffic source that does not depend on Google (H-8, H-9), after E-005 is live: a share card (og image) for
+   a round link, so the invite looks like the dinners in a text thread; a clear "decide with someone" start on the
+   home page for first visits; and the collection a round came from on the guest's invite screen ("Kelly wants to
+   pick a winter soup with you"), which needs the label stored on the round.
 3. Monthly data post: most-kept dinners of the month, from forks' own swipes (268 so far). Original content for
    item 2, a reason for other sites to link to forks, and a link target that can bring Googlebot back (H-10).
 4. Sunday email signup moments in the app (after a match, after 10 keeps). The `sunday` event has never fired;
    the end of a Swipe Together round is the best moment forks has.
-5. DONE Nov 30 (E-003): Christmas and winter seasonal collections, readout Dec 28. Early check Dec 11: no
-   impressions on any of the four pages, winter-soups unknown to Google. Valentine's and Super Bowl pages stay
-   unbuilt unless the seasonal pages get crawled and indexed. Retire or relabel the Christmas pages in January
+5. DONE Nov 30 (E-003): Christmas and winter seasonal collections, readout Dec 28. Stop rule met Dec 18: no
+   impressions, and all four pages are unknown to Google. Valentine's and Super Bowl pages stay unbuilt unless
+   the seasonal pages get crawled and indexed. Retire or relabel the Christmas pages in January
    (keep the URLs).
 6. Search Console striking distance, after the pages are indexed again: /recipes/bon-appetit/ had 269
    impressions for "bonappetit recipes" at position 8.7 and no clicks. Rewrite its title and meta
@@ -171,13 +175,13 @@ are the other way to bring Googlebot back.
 8. Move the deck above "Get the recipe" on /s/ pages, or add a "swipe more like this" step before the
    click-out (H-1).
 9. /compare/ variants for "[publisher] alternatives" and "apps like [publisher]" (H-3).
-10. More publisher-by-category collections where the catalog has 12+ recipes (H-2). Held until item 1
+10. More publisher-by-category collections where the catalog has 12+ recipes (H-2). Held until item 2
     shows Google will index new collections; more thin pages may make the problem worse.
 11. Diet collections (dairy-free dinners, dairy-free appetizers, gluten-free vegetarian) (H-5). Same hold.
 12. Ingredient pages for the top 20 ingredients. Same hold.
 13. /partners/ media kit page with live numbers (noindex until the outreach gate).
 14. Directory submissions: free no-account directories have run out (Dec 4). Remaining paths need Andrew.
-15. Prospect list: 40 brands with a named contact path each (25 so far, Dec 10).
+15. Prospect list: 40 brands with a named contact path each (31 so far, Dec 17).
 
 ### Hypotheses from the data
 
@@ -214,3 +218,9 @@ are the other way to bring Googlebot back.
 - H-10 (Dec 11): Google has not crawled forks since Nov 19, even after the sitemap changed. If forks earns a few
   outside links (the monthly data post, directory listings Andrew makes) and Andrew requests indexing for the top
   pages, Googlebot recrawls the changed pages within 14 days. Measure with URL Inspection crawl dates.
+- H-11 (Dec 18): 7 of the 8 recipe pages that earned search clicks are noindex by mistake. If every /s/ page with a
+  click or 5+ impressions is made indexable again, some of those pages return to the index and earn impressions
+  within 28 days, because Google had already ranked them at positions 5 to 13. SEO before/after on that named group.
+- H-12 (Dec 18): Google crawled the home page on Dec 17 but the two older collections inspected were last crawled Nov 19,
+  and the home page links to only one of them. If the home page links to about 10 of the strongest collections, Google crawls
+  at least half of them within 14 days. Measure with URL Inspection crawl dates.

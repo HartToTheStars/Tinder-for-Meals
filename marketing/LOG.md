@@ -2,6 +2,89 @@
 
 Newest first. One entry per run.
 
+## Dec 18, 2026: weekly report
+
+Window: this week = rolling 7 days to Dec 19 00:10 UTC (prod, bot rows and check devices 68f5a922 and 9f57c4ea excluded). Last week = the 7 days before. No signed deal in PIPELINE.md, so the program continues.
+
+### Headline
+
+1. "Swipe these together" (E-005) is not live. It was committed on Dec 14 (6fd76449), but production still serves the Dec 7 build: app.js v108 (repo has v109), seo.css v8 (repo has v9), a 116-URL sitemap (repo has 117), and no "Swipe these together" link on /recipes/winter-soups/ or /recipes/dinners/. The database function exists, the pages that call it do not. There is no Dec 14 log entry, so the reason it was not published is unknown. Staging does not have it on the soups page either.
+2. E-004 put noindex on pages that were earning clicks. 8 recipe pages earned all 13 search clicks in the 28-day report, and 7 of those 8 now serve `noindex,follow` (8 of the 13 clicks). E-004's own rule was to keep every page that earned impressions before Nov 25, but the list in tools/seo/signals.json holds only 7 recipe pages. Search Console lists 235 pages with impressions. Only the sweet potato casserole page was kept.
+3. No human engagement this week: 62 views from 62 devices and no other event.
+
+### Funnel, prod, distinct devices
+
+| Page type | Views | From google.com | Engaged | To app | Signups | Rounds | Votes | Shares | Sunday | Outbound | WoW views |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| /s/ recipe | 51 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 to 51 |
+| /recipes/ collection | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 to 1 |
+| Guide pages | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 to 0 |
+| / app | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 20 to 10 (-50%) |
+
+- The 51 /s/ views are not growth. All fell on Dec 12 (33) and Dec 14 (18), one view per device, no referrer, and GA4 shows no recipe-page views at all. Read them as crawlers (E-002).
+- Week over week: engaged devices 2 to 0, signups (existing accounts) 2 to 0, round starts 1 to 0, voters 2 to 0, shares 1 to 0, outbound 1 to 0.
+- Returning devices (2+ days in the week): 0, against 2 last week.
+- Referrers and utm sources: none in either week. `sunday` has still never fired.
+
+### Database (meals only)
+
+| Metric | This week | Last week | Total |
+| --- | --- | --- | --- |
+| New users (auth.users) | 0 | 0 | 4 |
+| meals_user_swipes | 0 | 44 | 268 |
+| meals_together rounds | 0 | 1 | 12 |
+| Sunday pick on | | | 4 (unchanged, last sent Dec 13) |
+
+### GA4 (property forks, last 7 days, Dec 11 to 17)
+
+14 active users (down 50%), 14 views (down 65.9%), 14 sessions (down 60%), all direct, all on the home page. Cities: Glenview 5, Council Bluffs 5, Ashburn 2, Buffalo 1, Columbus 1. Council Bluffs and Ashburn are data centers. Organic search: 0 for the third week. Pace: about 60 pageviews a month.
+
+### Search Console (https://forkslist.com/)
+
+- 28 days (Nov 19 to Dec 16): 13 clicks, 1,330 impressions, 1% CTR, position 13.7. 0 clicks and 0 impressions on every day from Dec 7 to Dec 16.
+- Page indexing: 113 indexed (115 last week), 897 not indexed (1,152 last week): 502 crawled and not indexed, 353 redirects, 25 alternate canonical, 15 discovered and not indexed (272 last week), 1 soft 404, 1 excluded by noindex.
+- Sitemap: last read Dec 18, success, 116 pages.
+- URL Inspection: the home page is indexed. /recipes/bon-appetit/ and /recipes/dinners/ are "Crawled - currently not indexed", last crawl Nov 19. All four seasonal pages are "URL is unknown to Google".
+- Correction to the Dec 11 report, which said Google had not crawled forks since Nov 19. That is true of the two collections inspected, not of the site. Crawl stats show a small number of requests through December, against a peak of about 1,100 a day in November. The latest samples are the home page on Dec 17 and recipe pages on Dec 14, 15 and 16. The six of those recipe pages that could be matched to a live page are all noindex, so the little crawling forks gets is going to pages it asks Google to drop.
+- Striking-distance queries (position 8 to 30), all from before Nov 25:
+
+| Query | Impressions | Position | Page to improve |
+| --- | --- | --- | --- |
+| bonappetit recipes | 269 | 8.7 | /recipes/bon-appetit/ |
+| smitten kitchen appetizers | 14 | 9.1 | /recipes/smitten-kitchen-appetizers/ |
+| smitten kitchen sidecar | 9 | 9.3 | /recipes/smitten-kitchen-drinks/ |
+| smitten kitchen broccoli slaw | 9 | 9.8 | its /s/ page |
+| smitten kitchen pasta e ceci | 8 | 8.5 | its /s/ page |
+| bon appetit triple chocolate mousse cake | 2 (1 click) | 9.5 | /s/e07b88db-f069-4bfe-827a-44b92bbba556/ (now noindex) |
+
+  This covers the top 10 of 160 queries. None can earn clicks until its page is indexed again.
+
+### Experiments
+
+No readout date has passed (E-003 Dec 28, E-004 Jan 4, E-001 planned), so there are no readouts and no extensions.
+
+- E-005 (Swipe these together): not started, because it is not on production. The Dec 28 readout is void. The clock starts the day it is published: 14 days to the readout, 28 to the final. The Dec 17 "early look" measured a feature nobody could see.
+- E-003 (seasonal collections): the stop rule is met. None of the four pages had an impression by Dec 14, and Google does not know any of them. Seasonal building stops. The formal readout stays on Dec 28, when Christmas week data is in.
+- E-004 (index recovery): no result yet. The two older guardrail collections have not been recrawled. The noindex mistake above weakens the test, and the fix will change its treatment partway through, so the Jan 4 readout needs to say so.
+
+### Lessons
+
+- A commit is not a release. Check production for the new version number before marking an experiment as running or an item as done.
+- Check a noindex list against the Search Console pages report before shipping it. The pages with clicks are the ones forks can least afford to drop.
+- Google still visits the home page, and the home page links to only one collection (Christmas cookies) and the hub. Links from the home page are the most direct way to show Google the collections without waiting for anyone.
+
+### Outreach gate
+
+Not met. About 60 pageviews a month at this week's pace against 5,000. 4 Sunday subscribers against 300.
+
+### Needs Andrew
+
+- New: "Swipe these together" has been waiting since Dec 14 and is not on production. Publish it with `python3 tools/publish.py --prod`, or leave it for the next build run, which has it as its first item. This report run did not publish because its task does not include deploys.
+- New since the last report (from Dec 17), optional: submit forks to ChipJourney, MeWebLink and Zearches. Links and the description are in the Dec 17 entry.
+- Still open from Dec 11: request indexing in Search Console. Start with the pages Google has never seen or has not seen since Nov 19: /recipes/winter-soups/, /recipes/new-years-eve-cocktails-and-snacks/, /recipes/bon-appetit/, /recipes/dinners/. The full list is in the Dec 11 entry.
+- APPROVALS.md: nothing open. Gmail drafts: none logged (pre-gate). Deal decisions: none.
+- Still optional: link Search Console to GA4; Launching Next, AlternativeTo and SaaSHub listings; any contact at Kerrygold, Cabot, Lodge, Duke's, Better Than Bouillon or Maille.
+
 ## Dec 17, 2026: partners and distribution run
 
 - Prospects: added 6 brands to PIPELINE.md (31 total), each with the catalog recipes that use the product and a contact path: California Walnuts (60 walnut recipes; works with more than 20 food and wellness creators this holiday season; media contact Christine Lott, verified on its Apr 2026 release), Vital Farms (576 egg recipes; media contact Reid Schwartz, verified on the Oct 2026 release), Vermont Creamery (67 goat cheese, creme fraiche or mascarpone recipes; media@vermontcreamery.com, verified), San-J (70 soy sauce or tamari recipes; press email on its media page, hidden from scrapers, confirm before use), Maille (77 Dijon recipes; form only, weak) and Red Boat (25 fish sauce recipes; form with a marketing and press option). Recipe counts use the current clean catalog of 1,567, so they are not directly comparable with older rows. Skipped Nordic Ware (3 bundt recipes, customer service inbox only), Sfoglini (no press or marketing contact) and Diamond of California (site blocks reads, no current contact).
